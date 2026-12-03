@@ -27,7 +27,7 @@ The **Workshop FortiSASE** collection holds five playbooks:
 |---|---|---|
 | **Add Address to FortiSASE Policy** | **Alerts** > **Execute**, no record | Creates an address, adds it to a group, puts the group on a policy |
 | **Block Indicators on FortiSASE** | An alert's **Execute** menu | Adds the alert's IP and domain indicators to a blocklist group |
-| **Expire FortiSASE Blocks** | **Alerts** > **Execute**, no record, or a schedule | Removes blocks older than a number of days |
+| **Expire FortiSASE Blocks** | **Alerts** > **Execute**, no record, or a schedule (uses the defaults) | Removes blocks older than a number of days |
 | **Remove Address from FortiSASE Group** | **Alerts** > **Execute**, no record | Takes an address out of a group, and optionally deletes it |
 | **FortiSASE Policy Audit** | **Alerts** > **Execute**, no record | Reports risky policies and unused addresses; changes nothing |
 
@@ -162,11 +162,11 @@ Each block is an address named `SOAR-BLK-<value>-<YYYYMMDD>`, so you can see in 
 
 1. Select **Alerts** > **Execute** > **Expire FortiSASE Blocks**.
 2. Fill the form:
-   - **Blocklist Group:** `SOAR-Blocklist`
+   - **Blocklist Group:** `SOAR-Blocklist` (the default when you leave it empty)
    - **Remove blocks older than (days):** `30` (the default)
 3. Select **Execute**.
 
-You can also run it on a FortiSOAR schedule. This lab has not tested passing the two values from a schedule, so check the first scheduled run's log.
+You can also run it on a FortiSOAR schedule. A schedule passes no form values, so a scheduled run uses the defaults: the `SOAR-Blocklist` group and 30 days. To schedule a different group or age, change the defaults in the playbook's **Set Inputs** step.
 
 **You are done when** the group holds only blocks younger than the age you set.
 
