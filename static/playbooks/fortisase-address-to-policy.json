@@ -30,7 +30,7 @@
             "policy_name"
           ],
           "synchronous": false,
-          "lastModifyDate": 1796302196,
+          "lastModifyDate": 1796325742,
           "collection": "/api/3/workflow_collections/4c98ec38-3aa5-5461-b8b0-70da6f222538",
           "versions": [],
           "triggerStep": "/api/3/workflow_steps/c5f47cb3-9928-5d3c-9cbe-27986b8f81d9",
@@ -684,7 +684,7 @@
             "delete_address"
           ],
           "synchronous": false,
-          "lastModifyDate": 1796302196,
+          "lastModifyDate": 1796325742,
           "collection": "/api/3/workflow_collections/4c98ec38-3aa5-5461-b8b0-70da6f222538",
           "versions": [],
           "triggerStep": "/api/3/workflow_steps/aa37f3af-2535-53f3-86a7-3074b2a49358",
@@ -1104,7 +1104,7 @@
             "allow_list"
           ],
           "synchronous": false,
-          "lastModifyDate": 1796302196,
+          "lastModifyDate": 1796325742,
           "collection": "/api/3/workflow_collections/4c98ec38-3aa5-5461-b8b0-70da6f222538",
           "versions": [],
           "triggerStep": "/api/3/workflow_steps/9498c1b7-9439-5285-aadc-1ae4c3335116",
@@ -1658,7 +1658,7 @@
             "max_age_days"
           ],
           "synchronous": false,
-          "lastModifyDate": 1796302196,
+          "lastModifyDate": 1796325742,
           "collection": "/api/3/workflow_collections/4c98ec38-3aa5-5461-b8b0-70da6f222538",
           "versions": [],
           "triggerStep": "/api/3/workflow_steps/127ba437-98b7-5274-b873-b78575d556e9",
@@ -1672,8 +1672,8 @@
                   {
                     "name": "group_name",
                     "label": "Blocklist Group",
-                    "required": true,
-                    "tooltip": "The FortiSASE address group the blocks are in",
+                    "required": false,
+                    "tooltip": "The FortiSASE address group the blocks are in. Default SOAR-Blocklist",
                     "formType": "text",
                     "dataType": "text",
                     "type": "string"
@@ -1733,7 +1733,7 @@
               "name": "Set Inputs",
               "description": null,
               "arguments": {
-                "group_name": "{{ vars.input.params.group_name }}",
+                "group_name": "{{ vars.input.params.group_name | default('SOAR-Blocklist', true) }}",
                 "cutoff": "{{ '%Y%m%d' | strftime(('%s' | strftime | int) - (vars.input.params.max_age_days | default(30, true) | int) * 86400) }}"
               },
               "status": null,
@@ -2030,7 +2030,7 @@
           "remoteExecutableFlag": 0,
           "parameters": [],
           "synchronous": false,
-          "lastModifyDate": 1796302196,
+          "lastModifyDate": 1796325742,
           "collection": "/api/3/workflow_collections/4c98ec38-3aa5-5461-b8b0-70da6f222538",
           "versions": [],
           "triggerStep": "/api/3/workflow_steps/5f3b12ff-2f51-5382-ade7-a9125d6ef4ba",
