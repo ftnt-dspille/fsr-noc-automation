@@ -67,9 +67,39 @@ Give the profile's FortiSASE portal only what the playbook needs:
 FortiSASE has no permission narrower than a group. **Network** read/write also covers services, feeds and DNS, and **Security** read/write covers every security policy and profile.
 {{% /notice %}}
 
+Create the API user first. Sign in to the [FortiCloud portal](https://support.fortinet.com) with the account that holds the FortiSASE subscription, and open **IAM**:
+
+1. Under **Permission Profiles**, select **Add New**. Name the profile `FortiSASE Connector Profile`, describe it, and leave the type on **Local**:
+
+   ![The new permission profile, filled in](01-forticloud-profile.png?height=500px)
+
+2. Select **Add Portal**, tick **FortiSASE**, and select **Add**:
+
+   ![The portal picker with FortiSASE ticked](02-forticloud-picker.png?height=500px)
+
+3. On the FortiSASE card, set **Network** and **Security** to **Read/Write**, leave every other group on **No Access**, and select **Submit**:
+
+   ![The FortiSASE card with Network and Security granted](03-forticloud-grants.png?height=500px)
+
+4. Under **Users**, select **Add API User**. Fill in an email address and a description, and pick the profile you just created:
+
+   ![The Add API User form with the FortiSASE profile](04-forticloud-api-user.png?height=500px)
+
+5. Save the user and open it. The user's page shows the assigned profile and the **Download Credentials** button:
+
+   ![The API user's page with the Download Credentials button](05-forticloud-api-user.png?height=500px)
+
+6. Select **Download Credentials**. The security check asks for a password that protects the credential file. Unzip the file: it holds the `apiId` (the API ID), the `password`, and the `clientId` (`FortiSASE`):
+
+   ![The unzipped credential file](06-forticloud-credentials.png?height=500px)
+
+**You are done when** the API user's page shows the FortiSASE Connector Profile and you have the credential file unzipped. Downloading the credentials again resets the API user's password, so store the file somewhere safe and update the connector configuration when you re-download.
+
+With the API user ready, connect FortiSOAR:
+
 1. In FortiSOAR, select **Content Hub** in the left navigation bar, then the **Discover** tab, and search for `FortiSASE`.
 
-   ![Content Hub search for FortiSASE](01-content-hub-search.png?height=500px)
+   ![Content Hub search for FortiSASE](07-content-hub-search.png?height=500px)
 
 2. Install the **Fortinet FortiSASE** connector.
 3. On its **Configurations** tab, select **Add New Configuration** and fill it:
@@ -94,7 +124,7 @@ FortiSASE has no permission narrower than a group. **Network** read/write also c
 
 **You are done when** the **Workshop FortiSASE** collection shows five playbooks.
 
-![The imported Workshop FortiSASE collection](02-collection-imported.png?height=500px)
+![The imported Workshop FortiSASE collection](08-collection-imported.png?height=500px)
 
 ---
 
@@ -108,7 +138,7 @@ The playbook changes a live policy. Try it first on a **disabled** policy: an en
 
 1. Open the **Alerts** module and select **Execute** > **Add Address to FortiSASE Policy**. It runs once with your inputs; it does not need a selected record.
 
-   ![The playbook in the Execute menu](03-execute-menu.png?height=300px)
+   ![The playbook in the Execute menu](09-execute-menu.png?height=300px)
 
 2. Fill the inputs:
 
@@ -119,11 +149,11 @@ The playbook changes a live policy. Try it first on a **disabled** policy: an en
    | **Address Group** | `WORKSHOP-SCRATCH-GRP` | The address group to add it to |
    | **Outbound Policy** | `WORKSHOP-SCRATCH-POL` | The existing outbound policy that gets the group as a destination |
 
-   ![The playbook's input form, filled](04-inputs.png?height=350px)
+   ![The playbook's input form, filled](10-inputs.png?height=350px)
 
 3. Select **Execute**, then open **Executed Playbook Logs** from the top bar. On a first run, **Create Address**, **Create Group** and **Add Group To Policy** run, and **Add To Group** is skipped. On a second run with the same inputs, the three create and add steps are skipped.
 
-   ![The finished run in Executed Playbook Logs](05-log.png?height=500px)
+   ![The finished run in Executed Playbook Logs](11-log.png?height=500px)
 
 **You are done when** FortiSASE shows the address in the group, and the group in the policy's destinations.
 
