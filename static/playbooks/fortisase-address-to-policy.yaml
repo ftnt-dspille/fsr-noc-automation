@@ -146,3 +146,392 @@ playbooks:
 
       - name: Done
         type: end
+
+  - name: Remove Address from FortiSASE Group
+    description: >-
+      The undo for Add Address to FortiSASE Policy and Block Indicators on FortiSASE. Takes the address out of
+      the address group, keeping the group's other members, and optionally deletes the address object. Safe to run
+      again: an address that is not in the group is left alone.
+    parameters:
+      address_name: string
+      group_name: string
+      delete_address: boolean
+    steps:
+      - name: Start
+        type: start
+        module: alerts
+        requires_record: false
+        button_label: Remove Address from FortiSASE Group
+        inputVariables:
+          - {name: address_name, label: Address Name, required: true, tooltip: "The address object name in FortiSASE"}
+          - {name: group_name, label: Address Group, required: true, tooltip: "The address group to take it out of"}
+          - {name: delete_address, label: Also delete the address object, formType: checkbox, required: false}
+        next: Set Inputs
+
+      - name: Set Inputs
+        type: set_variable
+        vars:
+          address_name: "{{ vars.input.params.address_name }}"
+          group_name: "{{ vars.input.params.group_name }}"
+          delete_address: "{{ vars.input.params.delete_address in [true, 'true', 'True'] }}"
+        next: Get Group
+
+      - name: Get Group
+        type: connector
+        connector: fortinet-fortisase
+        operation: generic_api_call
+        comment: The group must exist; a missing group fails here with Resource Not Found.
+        params:
+          method: GET
+          endpoint: "/resource-api/v2/network/host-groups/{{ vars.group_name }}"
+        next: In Group
+
+      - name: In Group
+        type: decision
+        conditions:
+          - display: In the group
+            when: "{{ vars.steps.Get_Group.data.data[0].members | default([]) | selectattr('primaryKey', 'equalto', vars.address_name) | list | length > 0 }}"
+            next: Remove From Group
+        default: Delete Requested
+
+      - name: Remove From Group
+        type: connector
+        connector: fortinet-fortisase
+        operation: generic_api_call
+        comment: Sends the group back without the address; an empty group is allowed.
+        params:
+          method: PUT
+          endpoint: "/resource-api/v2/network/host-groups/{{ vars.group_name }}"
+          data:
+            primaryKey: "{{ vars.group_name }}"
+            members: "{{ vars.steps.Get_Group.data.data[0].members | rejectattr('primaryKey', 'equalto', vars.address_name) | list }}"
+        next: Delete Requested
+
+      - name: Delete Requested
+        type: decision
+        conditions:
+          - display: Delete the address
+            when: "{{ vars.delete_address | bool }}"
+            next: Delete Address
+        default: Done
+
+      - name: Delete Address
+        type: connector
+        connector: fortinet-fortisase
+        operation: generic_api_call
+        ignore_errors: true
+        comment: FortiSASE refuses the delete while another group or policy still uses the address; the playbook still finishes.
+        params:
+          method: DELETE
+          endpoint: "/resource-api/v2/network/hosts/{{ vars.address_name }}"
+        next: Done
+
+      - name: Done
+        type: end
+
+  - name: Block Indicators on FortiSASE
+    description: >-
+      Record action on an alert: blocks the alert's IP Address and Domain indicators by adding them to a FortiSASE
+      blocklist address group. Put that group on a deny outbound policy once; the playbook only fills it. Each block
+      is an address named SOAR-BLK-<value>-<YYYYMMDD>, so Expire FortiSASE Blocks can remove it later. Private
+      IPs, values on the allow list, wildcards and values FortiSASE would refuse are skipped. Posts a comment on
+      the alert listing what was blocked and what was skipped.
+    parameters:
+      group_name: string
+      allow_list: string
+    steps:
+      - name: Start
+        type: start
+        module: alerts
+        requires_record: true
+        button_label: Block Indicators on FortiSASE
+        inputVariables:
+          - {name: group_name, label: Blocklist Group, required: true, tooltip: "The FortiSASE address group on your deny policy, for example SOAR-Blocklist"}
+          - {name: allow_list, label: Never block, formType: textarea, required: false, tooltip: "IPs or domains, comma or one per line. A domain also covers its subdomains."}
+        next: Set Inputs
+
+      - name: Set Inputs
+        type: set_variable
+        vars:
+          group_name: "{{ vars.input.params.group_name }}"
+          allow: "{{ (vars.input.params.allow_list | default('', true)).replace('\n', ',').split(',') | map('trim') | map('lower') | reject('equalto', '') | list }}"
+          today: "{{ '%Y%m%d' | strftime }}"
+          alert_uuid: "{{ vars.input.records[0]['@id'].split('/')[-1] }}"
+        next: Find Indicators
+
+      - name: Find Indicators
+        type: find_record
+        module: indicators
+        filters:
+          - {field: alerts.uuid, operator: eq, value: "{{ vars.alert_uuid }}"}
+        limit: 200
+        next: Get Group
+
+      - name: Get Group
+        type: connector
+        connector: fortinet-fortisase
+        operation: generic_api_call
+        ignore_errors: true
+        comment: A missing group answers 404; the playbook creates it below.
+        params:
+          method: GET
+          endpoint: "/resource-api/v2/network/host-groups/{{ vars.group_name }}"
+        next: Plan
+
+      - name: Plan
+        type: set_variable
+        comment: Decides, per indicator, block or skip (and why). The result is JSON text, read back with from_json.
+        vars:
+          group_found: "{{ vars.steps.Get_Group.data.data is defined and vars.steps.Get_Group.data.data | length > 0 }}"
+          plan_json: >-
+            {%- set ns = namespace(add=[], skip=[], allowed=false, blocked=false) -%}
+            {%- set have = (vars.steps.Get_Group.data.data[0].members if (vars.steps.Get_Group.data.data is defined and vars.steps.Get_Group.data.data | length > 0) else []) | map(attribute='primaryKey') | list -%}
+            {%- for i in vars.steps.Find_Indicators -%}
+              {%- set t = (i.typeofindicator.itemValue if i.typeofindicator is mapping else '') -%}
+              {%- set v = (i.value | default('', true) | string | trim | lower) -%}
+              {%- set prefix = 'SOAR-BLK-' ~ v ~ '-' -%}
+              {%- set ns.allowed = false -%}
+              {%- set ns.blocked = false -%}
+              {%- for h in have -%}
+                {%- if h.startswith(prefix) -%}{%- set ns.blocked = true -%}{%- endif -%}
+              {%- endfor -%}
+              {%- for a in vars.allow -%}
+                {%- if v == a or (t == 'Domain' and v.endswith('.' ~ a)) -%}{%- set ns.allowed = true -%}{%- endif -%}
+              {%- endfor -%}
+              {%- if t not in ['IP Address', 'Domain'] -%}
+              {%- elif ns.allowed -%}
+                {%- set ns.skip = ns.skip + [v ~ ' (on the allow list)'] -%}
+              {%- elif v in (ns.add | map(attribute='value') | list) -%}
+              {%- elif ns.blocked -%}
+                {%- set ns.skip = ns.skip + [v ~ ' (already blocked)'] -%}
+              {%- elif t == 'IP Address' and not (v | regex_search('^((25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\\.){3}(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$')) -%}
+                {%- set ns.skip = ns.skip + [v ~ ' (not an IPv4 address)'] -%}
+              {%- elif t == 'IP Address' and (v | regex_search('^(0\\.|10\\.|127\\.|169\\.254\\.|192\\.168\\.|172\\.(1[6-9]|2[0-9]|3[01])\\.)')) -%}
+                {%- set ns.skip = ns.skip + [v ~ ' (private address)'] -%}
+              {%- elif t == 'Domain' and not (v | regex_search('^([a-z0-9_-]{1,63}\\.)+[a-z0-9_-]{1,63}$')) -%}
+                {%- set ns.skip = ns.skip + [v ~ ' (not a domain FortiSASE accepts)'] -%}
+              {%- elif (prefix | length) + 8 > 79 -%}
+                {%- set ns.skip = ns.skip + [v ~ ' (too long for an address name)'] -%}
+              {%- elif t == 'IP Address' -%}
+                {%- set ns.add = ns.add + [{'name': prefix ~ vars.today, 'value': v, 'member': {'primaryKey': prefix ~ vars.today, 'datasource': 'network/hosts'}, 'body': {'primaryKey': prefix ~ vars.today, 'location': 'external', 'type': 'ipmask', 'subnet': v ~ '/32'}}] -%}
+              {%- else -%}
+                {%- set ns.add = ns.add + [{'name': prefix ~ vars.today, 'value': v, 'member': {'primaryKey': prefix ~ vars.today, 'datasource': 'network/hosts'}, 'body': {'primaryKey': prefix ~ vars.today, 'location': 'external', 'type': 'fqdn', 'fqdn': v}}] -%}
+              {%- endif -%}
+            {%- endfor -%}
+            {{ {'add': ns.add, 'skip': ns.skip} | toJSON }}
+        next: Anything To Block
+
+      - name: Anything To Block
+        type: decision
+        conditions:
+          - display: Something to block
+            when: "{{ (vars.plan_json | from_json).add | length > 0 }}"
+            next: Create Addresses
+        default: Report
+
+      - name: Create Addresses
+        type: connector
+        connector: fortinet-fortisase
+        operation: generic_api_call
+        ignore_errors: true
+        comment: An address left over from an earlier, interrupted run already exists and answers 400; it is still added to the group.
+        for_each:
+          item: "{{ (vars.plan_json | from_json).add }}"
+        params:
+          method: POST
+          endpoint: /resource-api/v2/network/hosts
+          data: "{{ vars.item.body }}"
+        next: Group Found
+
+      - name: Group Found
+        type: decision
+        conditions:
+          - display: Group exists
+            when: "{{ vars.group_found | bool }}"
+            next: Update Group
+        default: Create Group
+
+      - name: Update Group
+        type: connector
+        connector: fortinet-fortisase
+        operation: generic_api_call
+        params:
+          method: PUT
+          endpoint: "/resource-api/v2/network/host-groups/{{ vars.group_name }}"
+          data:
+            primaryKey: "{{ vars.group_name }}"
+            members: "{{ vars.steps.Get_Group.data.data[0].members + ((vars.plan_json | from_json).add | map(attribute='member') | list) }}"
+        next: Report
+
+      - name: Create Group
+        type: connector
+        connector: fortinet-fortisase
+        operation: generic_api_call
+        params:
+          method: POST
+          endpoint: /resource-api/v2/network/host-groups
+          data:
+            primaryKey: "{{ vars.group_name }}"
+            members: "{{ (vars.plan_json | from_json).add | map(attribute='member') | list }}"
+        next: Report
+
+      - name: Report
+        type: set_variable
+        vars:
+          blocked: "{{ (vars.plan_json | from_json).add | map(attribute='value') | list }}"
+          skipped: "{{ (vars.plan_json | from_json).skip }}"
+        message:
+          record: "{{ vars.input.records[0]['@id'] }}"
+          content: >-
+            FortiSASE: added {{ (vars.plan_json | from_json).add | length }} indicator(s) to the {{ vars.group_name }}
+            blocklist group{% if (vars.plan_json | from_json).add %}: {{ (vars.plan_json | from_json).add | map(attribute='value') | join(', ') }}{% endif %}.
+            {% if (vars.plan_json | from_json).skip %}Skipped: {{ (vars.plan_json | from_json).skip | join(', ') }}.{% endif %}
+        next: Done
+
+      - name: Done
+        type: end
+
+
+  - name: Expire FortiSASE Blocks
+    description: >-
+      Removes blocks older than a number of days from a FortiSASE blocklist group and deletes their address
+      objects. It reads the date from the SOAR-BLK-<value>-<YYYYMMDD> name that Block Indicators on FortiSASE
+      gives each block, and leaves every other member alone. Run it by hand or on a FortiSOAR schedule.
+    parameters:
+      group_name: string
+      max_age_days: integer
+    steps:
+      - name: Start
+        type: start
+        module: alerts
+        requires_record: false
+        button_label: Expire FortiSASE Blocks
+        inputVariables:
+          - {name: group_name, label: Blocklist Group, required: true, tooltip: "The FortiSASE address group the blocks are in"}
+          - {name: max_age_days, label: Remove blocks older than (days), formType: integer, required: false, tooltip: "Default 30"}
+        next: Set Inputs
+
+      - name: Set Inputs
+        type: set_variable
+        vars:
+          group_name: "{{ vars.input.params.group_name }}"
+          cutoff: "{{ '%Y%m%d' | strftime(('%s' | strftime | int) - (vars.input.params.max_age_days | default(30, true) | int) * 86400) }}"
+        next: Get Group
+
+      - name: Get Group
+        type: connector
+        connector: fortinet-fortisase
+        operation: generic_api_call
+        params:
+          method: GET
+          endpoint: "/resource-api/v2/network/host-groups/{{ vars.group_name }}"
+        next: Plan
+
+      - name: Plan
+        type: set_variable
+        comment: A block's date is the last 8 digits of its name. FortiSOAR stores the cutoff as a number, so both sides compare as numbers.
+        vars:
+          plan_json: >-
+            {%- set ns = namespace(keep=[], expired=[]) -%}
+            {%- for m in vars.steps.Get_Group.data.data[0].members | default([]) -%}
+              {%- if (m.primaryKey | regex_search('^SOAR-BLK-.+-[0-9]{8}$')) and (m.primaryKey[-8:] | int) < (vars.cutoff | int) -%}
+                {%- set ns.expired = ns.expired + [m.primaryKey] -%}
+              {%- else -%}
+                {%- set ns.keep = ns.keep + [m] -%}
+              {%- endif -%}
+            {%- endfor -%}
+            {{ {'keep': ns.keep, 'expired': ns.expired} | toJSON }}
+        next: Anything Expired
+
+      - name: Anything Expired
+        type: decision
+        conditions:
+          - display: Blocks to expire
+            when: "{{ (vars.plan_json | from_json).expired | length > 0 }}"
+            next: Update Group
+        default: Done
+
+      - name: Update Group
+        type: connector
+        connector: fortinet-fortisase
+        operation: generic_api_call
+        params:
+          method: PUT
+          endpoint: "/resource-api/v2/network/host-groups/{{ vars.group_name }}"
+          data:
+            primaryKey: "{{ vars.group_name }}"
+            members: "{{ (vars.plan_json | from_json).keep }}"
+        next: Delete Expired
+
+      - name: Delete Expired
+        type: connector
+        connector: fortinet-fortisase
+        operation: generic_api_call
+        ignore_errors: true
+        comment: FortiSASE refuses the delete while another group or policy still uses the address; the rest still go.
+        for_each:
+          item: "{{ (vars.plan_json | from_json).expired }}"
+        params:
+          method: DELETE
+          endpoint: "/resource-api/v2/network/hosts/{{ vars.item }}"
+        next: Done
+
+      - name: Done
+        type: end
+
+  - name: FortiSASE Policy Audit
+    debug: true
+    description: >-
+      Read-only. Lists the outbound policies that are disabled, that accept traffic to every destination, or that do
+      not log traffic, and the address objects nothing uses. Changes nothing on FortiSASE. The playbook runs in
+      debug mode so the report survives: open the run in Executed Playbook Logs and select ENV.
+    steps:
+      - name: Start
+        type: start
+        module: alerts
+        requires_record: false
+        button_label: FortiSASE Policy Audit
+        next: Get Policies
+
+      - name: Get Policies
+        type: connector
+        connector: fortinet-fortisase
+        operation: generic_api_call
+        params:
+          method: GET
+          endpoint: /resource-api/v2/security/outbound-policies
+        next: Get Addresses
+
+      - name: Get Addresses
+        type: connector
+        connector: fortinet-fortisase
+        operation: generic_api_call
+        params:
+          method: GET
+          endpoint: /resource-api/v2/network/hosts
+        next: Report
+
+      - name: Report
+        type: set_variable
+        comment: FortiSASE marks each object with $meta.inUse; built-in (static) addresses are left out.
+        vars:
+          policies_checked: "{{ vars.steps.Get_Policies.data.data | length }}"
+          disabled_policies: "{{ vars.steps.Get_Policies.data.data | rejectattr('enabled') | map(attribute='primaryKey') | list }}"
+          allow_all_policies: >-
+            {%- set ns = namespace(out=[]) -%}
+            {%- for p in vars.steps.Get_Policies.data.data if p.action == 'accept' and p.enabled and 'all' in (p.destinations | map(attribute='primaryKey') | list) -%}
+              {%- set ns.out = ns.out + [p.primaryKey] -%}
+            {%- endfor -%}
+            {{ ns.out | toJSON }}
+          not_logging_policies: "{{ vars.steps.Get_Policies.data.data | selectattr('logTraffic', 'equalto', 'disable') | map(attribute='primaryKey') | list }}"
+          addresses_checked: "{{ vars.steps.Get_Addresses.data.data | length }}"
+          unused_addresses: >-
+            {%- set ns = namespace(out=[]) -%}
+            {%- for h in vars.steps.Get_Addresses.data.data if not h['$meta'].inUse and not h['$meta'].static -%}
+              {%- set ns.out = ns.out + [h.primaryKey] -%}
+            {%- endfor -%}
+            {{ ns.out | toJSON }}
+        next: Done
+
+      - name: Done
+        type: end

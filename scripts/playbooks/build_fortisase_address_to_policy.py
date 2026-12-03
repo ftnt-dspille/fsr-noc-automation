@@ -1,6 +1,8 @@
 """Build static/playbooks/fortisase-address-to-policy.json from its YAML source.
 
-    python3 scripts/playbooks/build_fortisase_address_to_policy.py   # needs fsrpb on PATH (fsr-playbook-framework)
+    FSRPB_INSTANCE=<pyfsr instance> python3 scripts/playbooks/build_fortisase_address_to_policy.py
+
+Needs fsrpb on PATH (fsr-playbook-framework, at or after the commit that completes trigger input fields).
 
 The compiler fills each connector step's `config` with the default configuration ID of the last box it warmed a
 catalog for. That ID exists only on that box, so a download carrying it points every step at a configuration the
@@ -8,12 +10,16 @@ reader's box does not have. This build clears them: an empty `config` runs the s
 configuration on whatever box imports the file.
 """
 import json
+import os
 import pathlib
 import subprocess
 
 here = pathlib.Path(__file__).resolve().parent
 out = here.parent.parent / "static" / "playbooks" / "fortisase-address-to-policy.json"
-subprocess.run(["fsrpb", "compile", str(here.parent.parent / "static" / "playbooks" / "fortisase-address-to-policy.yaml"), "-o", str(out)], check=True)
+cmd = ["fsrpb", "compile", str(here.parent.parent / "static" / "playbooks" / "fortisase-address-to-policy.yaml"), "-o", str(out)]
+if os.environ.get("FSRPB_INSTANCE"):  # the offline catalog has no FortiSASE connector; compile against a box that has it
+    cmd += ["--instance", os.environ["FSRPB_INSTANCE"]]
+subprocess.run(cmd, check=True)
 
 def clear(node):
     if isinstance(node, dict):

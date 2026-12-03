@@ -2,7 +2,7 @@
 title: "Lab: FortiSASE Address and Policy Automation"
 linkTitle: "FortiSASE Policy Automation"
 weight: 86
-description: "Import and run a FortiSOAR playbook that creates a FortiSASE address object, adds it to an address group and puts the group on an outbound policy."
+description: "Import and run FortiSOAR playbooks that add addresses to FortiSASE policies, block alert indicators, expire old blocks, undo a block and audit outbound policies."
 ---
 
 ## Lab Overview
@@ -10,8 +10,8 @@ description: "Import and run a FortiSOAR playbook that creates a FortiSASE addre
 **What You'll Learn:**
 
 - Connect FortiSOAR to FortiSASE with the Fortinet FortiSASE connector
-- Import a playbook that creates an address object, adds it to an address group and puts the group on an outbound policy
-- Run it with inputs and check the result in FortiSASE
+- Import a playbook collection that manages FortiSASE address objects, address groups and outbound policies
+- Add an address to a policy, block an alert's indicators, expire old blocks, undo a block, and audit your policies
 
 **Tested with:** the Fortinet FortiSASE connector 1.0.0 from the Content Hub, against a live FortiSASE tenant.
 
@@ -20,6 +20,18 @@ This is the FortiSASE counterpart of the [Policy Request Automation](../chapter-
 ---
 
 ## How It Works
+
+The **Workshop FortiSASE** collection holds five playbooks:
+
+| Playbook | Runs from | What it does |
+|---|---|---|
+| **Add Address to FortiSASE Policy** | **Alerts** > **Execute**, no record | Creates an address, adds it to a group, puts the group on a policy |
+| **Block Indicators on FortiSASE** | An alert's **Execute** menu | Adds the alert's IP and domain indicators to a blocklist group |
+| **Expire FortiSASE Blocks** | **Alerts** > **Execute**, no record, or a schedule | Removes blocks older than a number of days |
+| **Remove Address from FortiSASE Group** | **Alerts** > **Execute**, no record | Takes an address out of a group, and optionally deletes it |
+| **FortiSASE Policy Audit** | **Alerts** > **Execute**, no record | Reports risky policies and unused addresses; changes nothing |
+
+Every one of them is safe to run again with the same inputs.
 
 The **Add Address to FortiSASE Policy** playbook makes three things true on FortiSASE:
 
@@ -80,13 +92,13 @@ FortiSASE has no permission narrower than a group. **Network** read/write also c
 1. In FortiSOAR, open **Orchestration** > **Playbooks**.
 2. Select **Import** and choose `fortisase-address-to-policy.json`.
 
-**You are done when** the **Workshop FortiSASE** collection shows one playbook, **Add Address to FortiSASE Policy**.
+**You are done when** the **Workshop FortiSASE** collection shows five playbooks.
 
 ![The imported Workshop FortiSASE collection](02-collection-imported.png?height=500px)
 
 ---
 
-## 3. Run the playbook
+## 3. Add an address to a policy
 
 The policy you name must already exist: the playbook adds a destination to it, it does not create policies.
 
@@ -117,6 +129,84 @@ The playbook changes a live policy. Try it first on a **disabled** policy: an en
 
 ---
 
+## 4. Block an alert's indicators
+
+**Block Indicators on FortiSASE** blocks the IP Address and Domain indicators linked to an alert. It adds them to a blocklist address group; the group does the blocking once it is on a deny policy.
+
+**One-time setup:** in FortiSASE, create an address group (for example `SOAR-Blocklist`) and add it as a destination of an outbound policy whose action is **Deny**. The playbook creates the group when it is missing, but it never puts a group on a policy for you.
+
+1. Open an alert that has linked indicators.
+2. Select **Execute** > **Block Indicators on FortiSASE**.
+3. Fill the form:
+   - **Blocklist Group:** `SOAR-Blocklist`
+   - **Never block:** IPs or domains, comma-separated or one per line. A domain also covers its subdomains: `example.org` keeps `www.example.org` too.
+4. Select **Execute**.
+
+Each block is an address named `SOAR-BLK-<value>-<YYYYMMDD>`, so you can see in FortiSASE what FortiSOAR added and when. The playbook skips:
+
+| Skipped | Why |
+|---|---|
+| Private IPs (10/8, 172.16/12, 192.168/16, 127/8, 169.254/16) | Blocking them would cut internal traffic |
+| Values on the **Never block** list | You said so |
+| Values already in the group | They are already blocked |
+| Indicators that are not IP Address or Domain | FortiSASE addresses cannot hold them |
+| Values FortiSASE would refuse (wildcards, bad syntax, names over 79 characters) | The address would fail to create |
+
+**You are done when** the alert has a comment that starts **FortiSASE: added**, listing what was blocked and what was skipped and why. A second run on the same alert adds nothing and lists each value as **already blocked**.
+
+---
+
+## 5. Expire old blocks
+
+**Expire FortiSASE Blocks** removes `SOAR-BLK-` addresses older than a number of days from the group and deletes them. Members that do not follow the `SOAR-BLK-<value>-<YYYYMMDD>` pattern are left alone, so you can keep hand-made entries in the same group.
+
+1. Select **Alerts** > **Execute** > **Expire FortiSASE Blocks**.
+2. Fill the form:
+   - **Blocklist Group:** `SOAR-Blocklist`
+   - **Remove blocks older than (days):** `30` (the default)
+3. Select **Execute**.
+
+You can also run it on a FortiSOAR schedule. This lab has not tested passing the two values from a schedule, so check the first scheduled run's log.
+
+**You are done when** the group holds only blocks younger than the age you set.
+
+---
+
+## 6. Undo a block
+
+**Remove Address from FortiSASE Group** takes one address out of a group and keeps the other members. Select **Also delete the address object** to delete it too; FortiSASE refuses that while another group or policy still uses the address, and the playbook finishes either way.
+
+1. Select **Alerts** > **Execute** > **Remove Address from FortiSASE Group**.
+2. Fill the form:
+   - **Address Name:** the full address name, for example `SOAR-BLK-203.0.113.20-20261203`
+   - **Address Group:** `SOAR-Blocklist`
+3. Select **Execute**.
+
+**You are done when** the address is no longer in the group.
+
+---
+
+## 7. Audit your policies
+
+**FortiSASE Policy Audit** reads every outbound policy and address object and reports:
+
+| Report value | What it lists |
+|---|---|
+| **disabled_policies** | Outbound policies that are turned off |
+| **allow_all_policies** | Enabled policies that accept traffic to every destination (**all**) |
+| **not_logging_policies** | Policies with traffic logging off |
+| **unused_addresses** | Address objects that no group or policy uses (built-in addresses left out) |
+| **policies_checked**, **addresses_checked** | How many objects it read |
+
+It changes nothing on FortiSASE.
+
+1. Select **Alerts** > **Execute** > **FortiSASE Policy Audit**. It has no form.
+2. Open **Executed Playbook Logs** from the top bar, select the run, then select **ENV**. The playbook runs in debug mode so that its report is kept.
+
+**You are done when** **ENV** shows the six report values.
+
+---
+
 ## Troubleshooting
 
 | Symptom | Cause | Fix |
@@ -124,3 +214,6 @@ The playbook changes a live policy. Try it first on a **disabled** policy: an en
 | **Get Policy** fails with **Resource Not Found** | No policy has that name | Create the policy first, or check the name's spelling and case |
 | **Create Address** fails with **Request body is invalid** | The subnet is not in CIDR form | Enter the subnet with its prefix length, for example `203.0.113.10/32` |
 | Every connector step fails on its configuration | The FortiSASE connector has no default configuration | Mark the healthy FortiSASE configuration as the default |
+| A step fails with **502 Bad Gateway** | FortiSOAR's connector service was restarting | Run the playbook again |
+| **Block Indicators** comments **added 0** with nothing skipped | The alert has no linked IP Address or Domain indicators | Link the indicators to the alert first |
+| The audit's **ENV** is empty | Debug mode was turned off on the playbook | Re-import the collection, which turns it back on |
