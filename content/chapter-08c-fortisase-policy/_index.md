@@ -91,7 +91,7 @@ Create the API user first. Sign in to the [FortiCloud portal](https://support.fo
 
 6. Select **Download Credentials**. The security check asks for a password that protects the credential file. Unzip the file: it holds the `apiId` (the API ID), the `password`, and the `clientId` (`FortiSASE`):
 
-   ![The unzipped credential file](06-forticloud-credentials.png?height=300px)
+   ![The unzipped credential file](06-forticloud-credentials.png)
 
 **You are done when** the API user's page shows the FortiSASE Connector Profile and you have the credential file unzipped. Downloading the credentials again resets the API user's password, so store the file somewhere safe and update the connector configuration when you re-download.
 
