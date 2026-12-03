@@ -1,0 +1,13 @@
+# Runtime
+fastapi>=0.115
+uvicorn>=0.30
+pydantic>=2.6
+pyjwt[crypto]>=2.9
+cryptography>=42
+requests>=2.31
+azure-storage-queue>=12.10
+pyfsr>=0.38
+
+# Tests (all offline; the Azurite contract test skips itself when azurite is absent)
+pytest>=8
+httpx>=0.27

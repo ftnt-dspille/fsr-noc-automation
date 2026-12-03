@@ -1,0 +1,6 @@
+azure-functions
+fastapi
+pyjwt[crypto]
+requests
+azure-storage-queue
+azure-identity
