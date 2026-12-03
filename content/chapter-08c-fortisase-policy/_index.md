@@ -117,10 +117,14 @@ With the API user ready, connect FortiSOAR:
 
 ## 2. Download and import the playbook
 
-**Download: [`fortisase-address-to-policy.json`](/playbooks/fortisase-address-to-policy.json)** -- a FortiSOAR playbook collection export. The [commented source](/playbooks/fortisase-address-to-policy.yaml) is the same playbook as readable YAML.
+1. Download the playbook collection:
 
-1. In FortiSOAR, open **Orchestration** > **Playbooks**.
-2. Select **Import** and choose `fortisase-address-to-policy.json`.
+   {{% resources style="blue" title="Download me" pattern="fortisase-address-to-policy.*" /%}}
+
+   `fortisase-address-to-policy.json` is the FortiSOAR playbook collection export. `fortisase-address-to-policy.yaml` is the same playbook as readable YAML.
+
+2. In FortiSOAR, open **Orchestration** > **Playbooks**.
+3. Select **Import** and choose `fortisase-address-to-policy.json`.
 
 **You are done when** the **Workshop FortiSASE** collection shows five playbooks.
 
