@@ -170,6 +170,8 @@ The playbook changes a live policy. Try it first on a **disabled** policy: an en
 3. Fill the form:
    - **Blocklist Group:** `SOAR-Blocklist`
    - **Never block:** IPs or domains, comma-separated or one per line. A domain also covers its subdomains: `example.org` keeps `www.example.org` too.
+
+   ![The Block Indicators form, filled](12-block-form.png?height=250px)
 4. Select **Execute**.
 
 Each block is an address named `SOAR-BLK-<value>-<YYYYMMDD>`, so you can see in FortiSASE what FortiSOAR added and when. The playbook skips:
@@ -184,6 +186,8 @@ Each block is an address named `SOAR-BLK-<value>-<YYYYMMDD>`, so you can see in 
 
 **You are done when** the alert has a comment that starts **FortiSASE: added**, listing what was blocked and what was skipped and why. A second run on the same alert adds nothing and lists each value as **already blocked**.
 
+![The alert's comment listing what was blocked and skipped](13-block-comment.png?height=500px)
+
 ---
 
 ## 5. Expire old blocks
@@ -194,6 +198,8 @@ Each block is an address named `SOAR-BLK-<value>-<YYYYMMDD>`, so you can see in 
 2. Fill the form:
    - **Blocklist Group:** `SOAR-Blocklist` (the default when you leave it empty)
    - **Remove blocks older than (days):** `30` (the default)
+
+   ![The Expire FortiSASE Blocks form](14-expire-form.png?height=250px)
 3. Select **Execute**.
 
 You can also run it on a FortiSOAR schedule. A schedule passes no form values, so a scheduled run uses the defaults: the `SOAR-Blocklist` group and 30 days. To schedule a different group or age, change the defaults in the playbook's **Set Inputs** step.
@@ -210,6 +216,8 @@ You can also run it on a FortiSOAR schedule. A schedule passes no form values, s
 2. Fill the form:
    - **Address Name:** the full address name, for example `SOAR-BLK-203.0.113.20-20261203`
    - **Address Group:** `SOAR-Blocklist`
+
+   ![The Remove Address form](15-remove-form.png?height=250px)
 3. Select **Execute**.
 
 **You are done when** the address is no longer in the group.
