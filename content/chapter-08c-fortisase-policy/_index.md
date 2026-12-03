@@ -108,8 +108,13 @@ With the API user ready, connect FortiSOAR:
    - **Username:** the API ID from the credential file
    - **Password:** the `password` from the credential file
    - **Client ID:** `FortiSASE`
+
+   ![The Add New Configuration form, filled](08-fortisoar-config-form.png?height=500px)
+
 4. Select **Mark As Default Configuration**. The playbook runs every step on the connector's default configuration.
 5. Select **Save**.
+
+   ![The health check dialog showing Available](09-fortisoar-health-check.png?height=500px)
 
 **You are done when** the configuration's health check shows **Available**.
 
@@ -128,7 +133,7 @@ With the API user ready, connect FortiSOAR:
 
 **You are done when** the **Workshop FortiSASE** collection shows five playbooks.
 
-![The imported Workshop FortiSASE collection](08-collection-imported.png?height=500px)
+![The imported Workshop FortiSASE collection](10-collection-imported.png?height=500px)
 
 ---
 
@@ -142,7 +147,7 @@ The playbook changes a live policy. Try it first on a **disabled** policy: an en
 
 1. Open the **Alerts** module and select **Execute** > **Add Address to FortiSASE Policy**. It runs once with your inputs; it does not need a selected record.
 
-   ![The playbook in the Execute menu](09-execute-menu.png?height=300px)
+   ![The playbook in the Execute menu](11-execute-menu.png?height=300px)
 
 2. Fill the inputs:
 
@@ -153,11 +158,11 @@ The playbook changes a live policy. Try it first on a **disabled** policy: an en
    | **Address Group** | `WORKSHOP-SCRATCH-GRP` | The address group to add it to |
    | **Outbound Policy** | `WORKSHOP-SCRATCH-POL` | The existing outbound policy that gets the group as a destination |
 
-   ![The playbook's input form, filled](10-inputs.png?height=350px)
+   ![The playbook's input form, filled](12-inputs.png?height=350px)
 
 3. Select **Execute**, then open **Executed Playbook Logs** from the top bar. On a first run, **Create Address**, **Create Group** and **Add Group To Policy** run, and **Add To Group** is skipped. On a second run with the same inputs, the three create and add steps are skipped.
 
-   ![The finished run in Executed Playbook Logs](11-log.png?height=500px)
+   ![The finished run in Executed Playbook Logs](13-log.png?height=500px)
 
 **You are done when** FortiSASE shows the address in the group, and the group in the policy's destinations.
 
@@ -175,7 +180,7 @@ The playbook changes a live policy. Try it first on a **disabled** policy: an en
    - **Blocklist Group:** `SOAR-Blocklist`
    - **Never block:** IPs or domains, comma-separated or one per line. A domain also covers its subdomains: `example.org` keeps `www.example.org` too.
 
-   ![The Block Indicators form, filled](12-block-form.png?height=250px)
+   ![The Block Indicators form, filled](14-block-form.png?height=250px)
 4. Select **Execute**.
 
 Each block is an address named `SOAR-BLK-<value>-<YYYYMMDD>`, so you can see in FortiSASE what FortiSOAR added and when. The playbook skips:
@@ -190,7 +195,7 @@ Each block is an address named `SOAR-BLK-<value>-<YYYYMMDD>`, so you can see in 
 
 **You are done when** the alert has a comment that starts **FortiSASE: added**, listing what was blocked and what was skipped and why. A second run on the same alert adds nothing and lists each value as **already blocked**.
 
-![The alert's comment listing what was blocked and skipped](13-block-comment.png?height=500px)
+![The alert's comment listing what was blocked and skipped](15-block-comment.png?height=500px)
 
 ---
 
@@ -203,7 +208,7 @@ Each block is an address named `SOAR-BLK-<value>-<YYYYMMDD>`, so you can see in 
    - **Blocklist Group:** `SOAR-Blocklist` (the default when you leave it empty)
    - **Remove blocks older than (days):** `30` (the default)
 
-   ![The Expire FortiSASE Blocks form](14-expire-form.png?height=250px)
+   ![The Expire FortiSASE Blocks form](16-expire-form.png?height=250px)
 3. Select **Execute**.
 
 You can also run it on a FortiSOAR schedule. A schedule passes no form values, so a scheduled run uses the defaults: the `SOAR-Blocklist` group and 30 days. To schedule a different group or age, change the defaults in the playbook's **Set Inputs** step.
@@ -221,7 +226,7 @@ You can also run it on a FortiSOAR schedule. A schedule passes no form values, s
    - **Address Name:** the full address name, for example `SOAR-BLK-203.0.113.20-20261203`
    - **Address Group:** `SOAR-Blocklist`
 
-   ![The Remove Address form](15-remove-form.png?height=250px)
+   ![The Remove Address form](17-remove-form.png?height=250px)
 3. Select **Execute**.
 
 **You are done when** the address is no longer in the group.
