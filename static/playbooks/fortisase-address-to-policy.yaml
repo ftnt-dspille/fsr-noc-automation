@@ -1,0 +1,148 @@
+collection: Workshop FortiSASE
+description: Add an address object to an address group and put the group on a FortiSASE outbound policy.
+visible: true
+
+playbooks:
+  - name: Add Address to FortiSASE Policy
+    description: >-
+      Creates the address object (a subnet) unless it exists, adds it to the address group (creating the group
+      when it is missing), then adds the group to the outbound policy's destinations unless it is already there.
+      Safe to run again with the same inputs. Uses the Fortinet FortiSASE connector's Generic API Call action.
+    parameters:
+      address_name: string
+      subnet: string
+      group_name: string
+      policy_name: string
+    steps:
+      - name: Start
+        type: start
+        module: alerts
+        requires_record: false
+        button_label: Add Address to FortiSASE Policy
+        inputVariables:
+          - {name: address_name, label: Address Name, type: string, dataType: text, formType: text, required: true, tooltip: "The address object name in FortiSASE"}
+          - {name: subnet, label: Subnet, type: string, dataType: text, formType: text, required: true, tooltip: "CIDR, for example 203.0.113.10/32"}
+          - {name: group_name, label: Address Group, type: string, dataType: text, formType: text, required: true, tooltip: "The address group to add it to"}
+          - {name: policy_name, label: Outbound Policy, type: string, dataType: text, formType: text, required: true, tooltip: "An existing outbound policy"}
+        next: Set Inputs
+
+      - name: Set Inputs
+        type: set_variable
+        vars:
+          address_name: "{{ vars.input.params.address_name }}"
+          subnet: "{{ vars.input.params.subnet }}"
+          group_name: "{{ vars.input.params.group_name }}"
+          policy_name: "{{ vars.input.params.policy_name }}"
+        next: Get Address
+
+      # Address object (network/hosts) ------------------------------------------------------------
+      - name: Get Address
+        type: connector
+        connector: fortinet-fortisase
+        operation: generic_api_call
+        ignore_errors: true
+        comment: A missing address answers 404; the decision below creates it.
+        params:
+          method: GET
+          endpoint: "/resource-api/v2/network/hosts/{{ vars.address_name }}"
+        next: Address Exists
+
+      - name: Address Exists
+        type: decision
+        conditions:
+          - display: Exists
+            when: "{{ vars.steps.Get_Address.data.data is defined and vars.steps.Get_Address.data.data | length > 0 }}"
+            next: Get Group
+        default: Create Address
+
+      - name: Create Address
+        type: connector
+        connector: fortinet-fortisase
+        operation: generic_api_call
+        params:
+          method: POST
+          endpoint: /resource-api/v2/network/hosts
+          data:
+            primaryKey: "{{ vars.address_name }}"
+            location: external
+            type: ipmask
+            subnet: "{{ vars.subnet }}"
+        next: Get Group
+
+      # Address group (network/host-groups) -------------------------------------------------------
+      - name: Get Group
+        type: connector
+        connector: fortinet-fortisase
+        operation: generic_api_call
+        ignore_errors: true
+        params:
+          method: GET
+          endpoint: "/resource-api/v2/network/host-groups/{{ vars.group_name }}"
+        next: Group Exists
+
+      - name: Group Exists
+        type: decision
+        conditions:
+          - display: Exists
+            when: "{{ vars.steps.Get_Group.data.data is defined and vars.steps.Get_Group.data.data | length > 0 }}"
+            next: Add To Group
+        default: Create Group
+
+      - name: Create Group
+        type: connector
+        connector: fortinet-fortisase
+        operation: generic_api_call
+        params:
+          method: POST
+          endpoint: /resource-api/v2/network/host-groups
+          data:
+            primaryKey: "{{ vars.group_name }}"
+            members:
+              - {primaryKey: "{{ vars.address_name }}", datasource: network/hosts}
+        next: Get Policy
+
+      - name: Add To Group
+        type: connector
+        connector: fortinet-fortisase
+        operation: generic_api_call
+        comment: Keeps the group's other members; adds the address once.
+        params:
+          method: PUT
+          endpoint: "/resource-api/v2/network/host-groups/{{ vars.group_name }}"
+          data:
+            primaryKey: "{{ vars.group_name }}"
+            members: "{{ (vars.steps.Get_Group.data.data[0].members | default([]) | rejectattr('primaryKey', 'equalto', vars.address_name) | list) + [{'primaryKey': vars.address_name, 'datasource': 'network/hosts'}] }}"
+        next: Get Policy
+
+      # Outbound policy (security/outbound-policies) ----------------------------------------------
+      - name: Get Policy
+        type: connector
+        connector: fortinet-fortisase
+        operation: generic_api_call
+        comment: The policy must already exist; the playbook only adds the group to its destinations.
+        params:
+          method: GET
+          endpoint: "/resource-api/v2/security/outbound-policies/{{ vars.policy_name }}"
+        next: Group On Policy
+
+      - name: Group On Policy
+        type: decision
+        conditions:
+          - display: Already a destination
+            when: "{{ vars.steps.Get_Policy.data.data[0].destinations | default([]) | selectattr('primaryKey', 'equalto', vars.group_name) | list | length > 0 }}"
+            next: Done
+        default: Add Group To Policy
+
+      - name: Add Group To Policy
+        type: connector
+        connector: fortinet-fortisase
+        operation: generic_api_call
+        comment: Sends the policy back unchanged except for the added destination.
+        params:
+          method: PUT
+          endpoint: "/resource-api/v2/security/outbound-policies/{{ vars.policy_name }}"
+          data: "{{ vars.steps.Get_Policy.data.data[0] | combine({'destinations': (vars.steps.Get_Policy.data.data[0].destinations | default([])) + [{'primaryKey': vars.group_name, 'datasource': 'network/host-groups'}]}) }}"
+        next: Done
+
+      - name: Done
+        type: end
