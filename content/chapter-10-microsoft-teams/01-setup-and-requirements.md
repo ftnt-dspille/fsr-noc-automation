@@ -207,6 +207,16 @@ Run **Health Check** and expect **Available**.
 
 ![The connector's health check answering Available](setup-health-available.png?height=500px)
 
+If you will run the 4.1.0 sample playbooks, set up a second, **delegated** configuration as well. Their
+post-as-user steps (a chat with its first message, channel cards, card edits) cannot run on the application
+connection above: the Graph application permissions for those calls do not exist, so the step fails until a
+delegated configuration is there. Create it on **On behalf of User - Delegate Permission** with a signed-in
+refresh token; the connector repo's [`tools/create_delegated_config.py`](https://github.com/ftnt-dspille/microsoft-teams/blob/main/tools/create_delegated_config.py)
+builds it with a local sign-in listener, and the configuration redeems its authorization code on its first
+operation, because the code expires. The sample playbooks read the configuration name from their
+`delegated_config` variable (default `Teams Delegated`); the [connector README](https://github.com/ftnt-dspille/microsoft-teams#setting-up-a-test-environment)
+lists the delegated permissions the app registration needs.
+
 ### 3.2 Know the single-tenant token caveat
 
 The shipped connector once hard-coded the `botframework.com` token endpoint, which rejects

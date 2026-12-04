@@ -24,8 +24,10 @@ playbooks' replies send after a resume.
 The **Find Escalation Team** step finds a team by its display name through Graph, with a `displayName` filter on the
 groups endpoint. The cards then go to that team's channel.
 
-The **Find Escalation Team** step on the **High or critical** path has a known fault in this build. Runs that need a
-team should use Medium or Low severity until that path is fixed.
+The **Find Escalation Team** step on the **High or critical** path had a fault in the early v2 builds; it is
+fixed in the [microsoft-teams](https://github.com/ftnt-dspille/microsoft-teams) repo (live-verified) and ships in
+the 4.1.0 package. If your box still runs an older build and the step fails, route the run through Medium or Low
+severity until you upgrade.
 
 ## Meetings
 
