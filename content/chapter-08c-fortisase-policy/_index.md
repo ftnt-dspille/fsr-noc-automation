@@ -17,6 +17,13 @@ description: "Import and run FortiSOAR playbooks that add addresses to FortiSASE
 
 This is the FortiSASE counterpart of the [Policy Request Automation](../chapter-08-policy-automation/) lab: there FortiSOAR writes firewall policies to FortiManager; here it writes address objects, groups and policy destinations to FortiSASE.
 
+## What you need
+
+* A **FortiCloud account whose subscription includes FortiSASE**. The connector signs in as a FortiCloud API user; section 1 creates it with a profile that grants only the FortiSASE portal.
+* **FortiSOAR** with a user role that can install connectors, import playbook collections, and run playbooks.
+* **An existing outbound policy on FortiSASE** to add addresses to: the playbook adds a destination to the policy you name and never creates policies (section 3).
+* For the blocking sections (4-6), the **one-time FortiSASE setup**: a blocklist address group as the destination of a Deny outbound policy.
+
 ---
 
 ## How It Works
