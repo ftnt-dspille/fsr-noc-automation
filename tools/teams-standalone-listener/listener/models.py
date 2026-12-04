@@ -79,12 +79,18 @@ class InputVariable(BaseModel):
     label: str | None = None
     title: str | None = None
     formType: str | None = None
+    # For ``lookup`` this carries the target module name (people, alerts, ...).
     type: str | None = None
     dataType: str | None = None
     required: bool = False
     defaultValue: Any = ""
     # Newer pyfsr emits options: None for non-select fields; tolerate it.
     options: list[str] | None = Field(default_factory=list)
+    # picklist/multiselectpicklist: the managed list name the field binds to
+    # (``picklist: <name>`` on API-authored steps). ``dataSource`` is the
+    # designer's equivalent (a picklists query or a lookup's target module).
+    picklist: str | None = None
+    dataSource: dict[str, Any] | None = None
 
 
 class InputSchema(BaseModel):

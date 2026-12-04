@@ -86,14 +86,95 @@ def _label(variable: InputVariable) -> str:
     return label
 
 
-def generate_field_blocks(variable: InputVariable) -> list[dict[str, Any]]:
+def _default_item_values(default_value: Any) -> list[str]:
+    """The itemValue(s) a default carries: a plain string, a picklist item
+    object (``itemValue`` key), or a list of either (multiselectpicklist)."""
+    if default_value is None or default_value == "":
+        return []
+    if isinstance(default_value, str):
+        return [default_value]
+    if isinstance(default_value, dict):
+        value = default_value.get("itemValue")
+        return [value] if isinstance(value, str) and value else []
+    if isinstance(default_value, list):
+        out: list[str] = []
+        for item in default_value:
+            out.extend(_default_item_values(item))
+        return out
+    return []
+
+
+def generate_field_blocks(variable: InputVariable, sources: Any = None) -> list[dict[str, Any]]:
     """Port of the shipped converter's ``generate_msteams_adaptive_cards_schema``.
+
+    ``sources`` (a ``form_options.OptionSources``) fetches the choices for
+    picklist/lookup fields off the box so they render as real dropdowns;
+    without it -- or when the fetch yields nothing -- those fields still
+    render as answerable free-text fallbacks.
 
     Unknown form types render nothing (the shipped behavior), so a card never
     silently becomes a different form than the product would show.
     """
     form_type = variable.formType
     label = _label(variable)
+    wire = variable.model_dump()  # the resolver helpers read wire dicts
+    if form_type in ("picklist", "multiselectpicklist"):
+        items: list[dict[str, Any]] = []
+        if sources is not None:
+            from listener.form_options import picklist_name_from_variable
+            list_name = picklist_name_from_variable(wire)
+            if list_name:
+                try:
+                    items = sources.picklist(list_name) or []
+                except Exception:
+                    items = []
+        if items:
+            values = [item["value"] for item in items]
+            defaults = [d for d in _default_item_values(variable.defaultValue) if d in values]
+            if form_type == "multiselectpicklist":
+                # isMultiSelect with NO value: the Bot Framework activity
+                # endpoint rejects a ChoiceSet value that is a list (400
+                # BadSyntax), so no preselection. The submitted value still
+                # arrives as a list, which resume forwards verbatim.
+                field = {"type": "Input.ChoiceSet", "id": variable.name, "choices": items,
+                         "isMultiSelect": True,
+                         "isRequired": variable.required, "errorMessage": "This field is required."}
+            else:
+                field = {"type": "Input.ChoiceSet", "id": variable.name, "choices": items,
+                         "value": defaults[0] if defaults else "select",
+                         "isRequired": variable.required, "errorMessage": "This field is required."}
+            return [_text_block(label), field]
+        placeholder = "Option value (choices unavailable)"
+        if variable.picklist:
+            placeholder += " for " + variable.picklist
+        return [_text_block(label),
+                _text_input(variable, placeholder=placeholder)]
+    if form_type == "lookup":
+        choices: list[dict[str, Any]] = []
+        total: int | None = None
+        module: str | None = None
+        if sources is not None:
+            from listener.form_options import lookup_module_from_variable
+            module = lookup_module_from_variable(wire)
+            if module:
+                try:
+                    choices, total = sources.records(module)
+                except Exception:
+                    choices, total = [], None
+        if choices and total is not None and total <= len(choices):
+            return [_text_block(label),
+                    {"type": "Input.ChoiceSet", "id": variable.name, "choices": choices,
+                     "value": "select", "isRequired": variable.required,
+                     "errorMessage": "This field is required."}]
+        placeholder = "Record IRI, e.g. /api/3/%s/<uuid>" % (module or "record")
+        return [_text_block(label),
+                _text_input(variable, placeholder=placeholder)]
+    if form_type == "password":
+        return [_text_block(label),
+                _text_input(variable, isPassword=True, placeholder="Enter value")]
+    if form_type in ("richtext", "html"):
+        return [_text_block(label),
+                _text_input(variable, isMultiline=True, style="text", placeholder="Enter text")]
     if form_type in TEXT_FORM_TYPES:
         return [_text_block(label), _text_input(variable)]
     if form_type in ("integer", "decimal"):
@@ -156,10 +237,13 @@ def build_card(
     action_id: str,
     card_id: str,
     mention: Mention | None = None,
+    sources: Any = None,
 ) -> dict[str, Any]:
     """Build the shipped card shape + our ``cardId`` in every button's data.
 
     With ``mention`` the card opens with an @mention of the on-call user.
+    ``sources`` (a ``form_options.OptionSources``) enables real dropdowns for
+    picklist/lookup fields; without it they render as free-text fallbacks.
     """
     body: list[dict[str, Any]] = []
     if mention is not None:
@@ -169,7 +253,7 @@ def build_card(
                  "wrap": True})
     card = AdaptiveCard(body=body)
     for variable in schema.inputVariables:
-        card.body.extend(generate_field_blocks(variable))  # empty lists add nothing
+        card.body.extend(generate_field_blocks(variable, sources))  # empty lists add nothing
     for option in options:
         card.actions.append(SubmitAction(
             title=option.option,
@@ -319,6 +403,10 @@ def send_pending(
         dumped.append(d)
     rows = dumped
     parents: dict[int, int] = {}  # workflow id -> parent workflow id (None-free cache)
+    # One fetch layer per pass: the picklist bulk load is cached in it, so a
+    # batch of cards with picklist fields costs two box calls, not 2xN.
+    from listener.form_options import OptionSources
+    sources = OptionSources(fsr_client)
     routing_ctx = RoutingContext(
         default_conversation_id=conversation_id,
         replies=replies,
@@ -353,7 +441,8 @@ def send_pending(
             continue
         action_id = row.action_id()
         card_id = f"card-{action_id}"  # unique per input, stable on retry
-        card = build_card(schema, options, action_id, card_id, mention=opts.mention)
+        card = build_card(schema, options, action_id, card_id,
+                          mention=opts.mention, sources=sources)
 
         # Env-configured delivery modes are the box-wide defaults; a row-level
         # person assignment (owner_details.assignedToPerson) wins over them.
