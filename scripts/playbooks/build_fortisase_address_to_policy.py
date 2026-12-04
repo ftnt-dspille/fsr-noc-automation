@@ -1,4 +1,4 @@
-"""Build static/playbooks/fortisase-address-to-policy.json from its YAML source.
+"""Build content/chapter-08c-fortisase-policy/fortisase-address-to-policy.json from its YAML source.
 
     FSRPB_INSTANCE=<pyfsr instance> python3 scripts/playbooks/build_fortisase_address_to_policy.py
 
@@ -15,8 +15,8 @@ import pathlib
 import subprocess
 
 here = pathlib.Path(__file__).resolve().parent
-out = here.parent.parent / "static" / "playbooks" / "fortisase-address-to-policy.json"
-cmd = ["fsrpb", "compile", str(here.parent.parent / "static" / "playbooks" / "fortisase-address-to-policy.yaml"), "-o", str(out)]
+out = here.parent.parent / "content" / "chapter-08c-fortisase-policy" / "fortisase-address-to-policy.json"
+cmd = ["fsrpb", "compile", str(here / "fortisase-address-to-policy.yaml"), "-o", str(out)]
 if os.environ.get("FSRPB_INSTANCE"):  # the offline catalog has no FortiSASE connector; compile against a box that has it
     cmd += ["--instance", os.environ["FSRPB_INSTANCE"]]
 subprocess.run(cmd, check=True)
