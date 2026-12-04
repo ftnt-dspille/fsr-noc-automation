@@ -120,6 +120,14 @@ class ManualInputRow(BaseModel):
     id: int
     workflow: int
     step_id: int
+    # The prompt's assignment (a Manual Input step's assign_to): who it is
+    # addressed to. A dict or a JSON string; per-row person routing reads it
+    # (listener/routing.py). The wire field is `owner_details` (live-verified
+    # 8.0.1: assignedToPerson is a list of {"iri", "firstname", "lastname"}
+    # objects the engine built from whatever the playbook wrote). Declared
+    # here because ignore_unknown would otherwise drop it before the routing
+    # decision.
+    owner_details: dict | str | None = None
     type: str | None = None
     is_approval: bool = False
     external_channel_list: list[str] = Field(default_factory=list)

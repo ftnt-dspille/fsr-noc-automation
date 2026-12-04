@@ -8,6 +8,7 @@ title "M365 listener test", one text field ``ack_note``, one primary button
 import json
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from types import SimpleNamespace
 
 import pytest
 from pydantic import ValidationError
@@ -58,10 +59,32 @@ class FakeFsr:
             self._outer.calls.append(kwargs)
             return self._outer._rows
 
-    def __init__(self, rows):
+    class _Connectors:
+        def __init__(self, outer):
+            self._outer = outer
+
+        def execute(self, connector, operation, *, config=None, params=None):
+            self._outer.connector_calls.append((connector, operation, config, params))
+            return SimpleNamespace(data=self._outer._user)
+
+    class _Users:
+        def __init__(self, outer):
+            self._outer = outer
+
+        def get(self, uuid):
+            # The row's person IRI is a FortiSOAR user; the email is what the
+            # connector then resolves to an AAD object id.
+            return SimpleNamespace(email=self._outer._person_email)
+
+    def __init__(self, rows, user=None, person_email="approver@example.com"):
         self._rows = rows
         self.calls = []
+        self.connector_calls = []
+        self._user = user or {}
+        self._person_email = person_email
         self.manual_input = self._ManualInput(self)
+        self.connectors = self._Connectors(self)
+        self.users = self._Users(self)
 
 
 class _StubHandler(BaseHTTPRequestHandler):
@@ -286,3 +309,61 @@ def test_send_pending_skips_non_teams_and_undeliverable(stub_server, tmp_path):
     )
     assert count == 0
     assert not sent.sent(800) and not sent.sent(801) and not sent.sent(802)
+
+
+# --------------------------------------------- per-row person routing (send loop)
+PERSON_ROW = dict(
+    ROW_766, id=900, workflow=432099, step_id=3666999,
+    # The engine stores assignedToPerson as a list (live shape on 8.0.1);
+    # a FortiSOAR user IRI, since that is what makes the gate answerable.
+    owner_details={"isAssigned": True,
+                  "assignedToPerson": ["/api/3/people/22222222-3333-4444-5555-666666666666"]},
+)
+
+
+def test_send_pending_routes_person_assigned_row_out_of_the_channel(stub_server, tmp_path):
+    base, _ = stub_server
+    fsr = FakeFsr([PERSON_ROW], user={"id": "11111111-2222-3333-4444-555555555555",
+                                      "displayName": "Approver"})
+    card_map = CardMap(tmp_path / "map.json")
+    sent = sender.SentStore(tmp_path / "sent.sqlite3")
+    client = make_client(base)
+    options = sender.DeliveryOptions(bot_app_id="bot-app", tenant_id="tenant-id")
+    count = sender.send_pending(
+        fsr, client, card_map, sent, {TEAMS_IRI},
+        service_url=base + "/", conversation_id="19:conv@thread.tacv2",
+        options=options,
+    )
+    assert count == 1
+    # The user IRI was resolved through the box's Teams connector (user
+    # email -> AAD object id)...
+    assert fsr.connector_calls == [
+        ("microsoft-teams-v2", "get_users", "M365 Lab",
+         {"based_on": "User Principal Name", "id": "approver@example.com"}),
+    ]
+    # ...and the card did NOT land in the configured channel: it opened a 1:1
+    # conversation (the stub answers the conversation create with a fresh id).
+    location = card_map.get("card-432099_900_3666999")
+    assert location is not None
+    assert location.conversation_id != "19:conv@thread.tacv2"
+
+
+def test_send_pending_unresolvable_person_falls_back_to_the_channel(stub_server, tmp_path):
+    base, _ = stub_server
+    # No box connector configured: the UPN cannot be resolved.
+    row = dict(PERSON_ROW, id=901, step_id=3667001)
+    fsr = FakeFsr([row])
+    fsr.connectors = None  # resolution must fail, not raise out of the loop
+    card_map = CardMap(tmp_path / "map.json")
+    sent = sender.SentStore(tmp_path / "sent.sqlite3")
+    client = make_client(base)
+    options = sender.DeliveryOptions(bot_app_id="bot-app", tenant_id="tenant-id",
+                                     routing_connector="", routing_config="")
+    count = sender.send_pending(
+        fsr, client, card_map, sent, {TEAMS_IRI},
+        service_url=base + "/", conversation_id="19:conv@thread.tacv2",
+        options=options,
+    )
+    assert count == 1
+    location = card_map.get("card-432099_901_3667001")
+    assert location.conversation_id == "19:conv@thread.tacv2"

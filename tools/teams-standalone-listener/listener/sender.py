@@ -52,6 +52,7 @@ from listener.models import (  # noqa: E402
 )
 from listener.features import Mention, one_to_one_body, thread_conversation_id  # noqa: E402
 from listener.replies import BotConnectorClient  # noqa: E402
+from listener.routing import RoutingContext, resolve_row_target  # noqa: E402
 from listener.token import ReplyTokenProvider  # noqa: E402
 
 logger = logging.getLogger("listener.sender")
@@ -264,6 +265,10 @@ class DeliveryOptions:
     personal_aad_object_id: str | None = None  # deliver to a 1:1 chat with this user
     bot_app_id: str = ""                    # needed to open a 1:1 chat
     tenant_id: str = ""                     # needed to open a 1:1 chat
+    # Per-row person resolution (assignedToPerson on the pending row): the box's
+    # Teams connector used for UPN/email -> AAD object id lookups.
+    routing_connector: str = "microsoft-teams-v2"
+    routing_config: str = "M365 Lab"
 
 
 
@@ -314,6 +319,17 @@ def send_pending(
         dumped.append(d)
     rows = dumped
     parents: dict[int, int] = {}  # workflow id -> parent workflow id (None-free cache)
+    routing_ctx = RoutingContext(
+        default_conversation_id=conversation_id,
+        replies=replies,
+        sent=sent,
+        service_url=service_url,
+        fsr_client=fsr_client,
+        routing_connector=opts.routing_connector,
+        routing_config=opts.routing_config,
+        bot_app_id=opts.bot_app_id,
+        tenant_id=opts.tenant_id,
+    )
     delivered = 0
     for raw in rows:
         try:
@@ -338,19 +354,29 @@ def send_pending(
         action_id = row.action_id()
         card_id = f"card-{action_id}"  # unique per input, stable on retry
         card = build_card(schema, options, action_id, card_id, mention=opts.mention)
-        entities = [opts.mention.entity()] if opts.mention is not None else None
 
-        target = conversation_id
+        # Env-configured delivery modes are the box-wide defaults; a row-level
+        # person assignment (owner_details.assignedToPerson) wins over them.
         thread_key = None
+        fallback_target, fallback_label = conversation_id, "channel"
         if opts.personal_aad_object_id:
-            target = _personal_conversation(replies, sent, service_url, opts)
+            fallback_target = _personal_conversation(replies, sent, service_url, opts)
+            fallback_label = "personal 1:1 chat"
         elif opts.thread_per_incident:
             # One thread per top-level run: a child-workflow input joins its parent's thread.
             root_run = _root_workflow(fsr_client, row.workflow, parents)
             thread_key = f"run-{root_run}"
             root = sent.thread_root(thread_key)
             if root is not None:
-                target = thread_conversation_id(root[1], root[0])
+                fallback_target = thread_conversation_id(root[1], root[0])
+                fallback_label = "incident thread"
+        row_target = resolve_row_target(row, routing_ctx, (fallback_target, fallback_label))
+        target = row_target.conversation_id
+        entities = (
+            [opts.mention.entity()]
+            if opts.mention is not None and not row_target.label.startswith("1:1")
+            else None
+        )
 
         sent_activity = replies.send_card(service_url, target, card, entities=entities)
         if not sent_activity.id:
@@ -414,7 +440,8 @@ def build_components(env: dict[str, str] | None = None):
 
 
 def delivery_options_from_env(env: dict[str, str] | None = None) -> DeliveryOptions:
-    """TEAMS_ONCALL_* (@mention), TEAMS_THREAD_PER_INCIDENT, TEAMS_PERSONAL_AAD_OBJECT_ID (1:1 chat)."""
+    """TEAMS_ONCALL_* (@mention), TEAMS_THREAD_PER_INCIDENT, TEAMS_PERSONAL_AAD_OBJECT_ID (1:1 chat),
+    TEAMS_ROUTING_* (the box connector that resolves row-level person assignments)."""
     env = env if env is not None else os.environ
     mention = None
     if env.get("TEAMS_ONCALL_AAD_OBJECT_ID"):
@@ -426,6 +453,8 @@ def delivery_options_from_env(env: dict[str, str] | None = None) -> DeliveryOpti
         personal_aad_object_id=env.get("TEAMS_PERSONAL_AAD_OBJECT_ID") or None,
         bot_app_id=env.get("M365_BOT_APP_ID") or env.get("M365_BOT_CLIENT_ID", ""),
         tenant_id=env.get("M365_TENANT_ID", ""),
+        routing_connector=env.get("TEAMS_ROUTING_CONNECTOR", "microsoft-teams-v2"),
+        routing_config=env.get("TEAMS_ROUTING_CONFIG", "M365 Lab"),
     )
 
 
