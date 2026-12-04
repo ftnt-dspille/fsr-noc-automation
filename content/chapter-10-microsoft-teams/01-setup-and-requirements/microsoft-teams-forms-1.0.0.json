@@ -1,0 +1,2548 @@
+{
+  "type": "workflow_collections",
+  "macros": [],
+  "exported_tags": [],
+  "data": [
+    {
+      "@type": "WorkflowCollection",
+      "name": "Teams Forms Lab",
+      "description": "Teams SOC and NOC question flows for the standalone listener. Each manual input is\ndelivered to Teams as an Adaptive Card by the listener sender and answered by a click\n(Bot Framework) or resumed directly through the FortiSOAR manual-input API.\n",
+      "visible": true,
+      "image": null,
+      "uuid": "26e5cf70-8cfb-5fa0-83c0-50a086838dce",
+      "recordTags": [],
+      "workflows": [
+        {
+          "@type": "Workflow",
+          "name": "Teams Ask One Question",
+          "aliasName": null,
+          "tag": "",
+          "recordTags": [],
+          "description": "Reusable child. Card spec in (question_kind, question_title, question_detail, question_label, question_required); the answer comes out as vars.steps.Ask_One_Question.answer.",
+          "isActive": false,
+          "debug": false,
+          "singleRecordExecution": false,
+          "remoteExecutableFlag": 0,
+          "parameters": [
+            "question_kind",
+            "question_title",
+            "question_detail",
+            "question_label",
+            "question_required"
+          ],
+          "synchronous": false,
+          "triggerStep": "/api/3/workflow_steps/997d28d7-4cc9-5143-8f5a-ead9956a0a25",
+          "steps": [
+            {
+              "@type": "WorkflowStep",
+              "name": "Start",
+              "description": null,
+              "arguments": {
+                "inputVariables": [
+                  {
+                    "name": "question_kind"
+                  },
+                  {
+                    "name": "question_title"
+                  },
+                  {
+                    "name": "question_detail"
+                  },
+                  {
+                    "name": "question_label"
+                  },
+                  {
+                    "name": "question_required"
+                  }
+                ],
+                "step_variables": {
+                  "input": {
+                    "params": []
+                  }
+                }
+              },
+              "status": null,
+              "top": "120",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/b348f017-9a94-471f-87f8-ce88b6a7ad62",
+              "group": null,
+              "uuid": "997d28d7-4cc9-5143-8f5a-ead9956a0a25"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Route Kind",
+              "description": null,
+              "arguments": {
+                "conditions": [
+                  {
+                    "option": "text",
+                    "condition": "{{ vars.input.params.question_kind == 'text' }}",
+                    "step_iri": "/api/3/workflow_steps/6f8f1aab-5278-5ad0-8993-180773e980b7",
+                    "step_name": "Ask Text"
+                  },
+                  {
+                    "option": "textarea",
+                    "condition": "{{ vars.input.params.question_kind == 'textarea' }}",
+                    "step_iri": "/api/3/workflow_steps/7ef83f82-7092-5af7-b3de-444be0221dad",
+                    "step_name": "Ask Textarea"
+                  },
+                  {
+                    "option": "integer",
+                    "condition": "{{ vars.input.params.question_kind == 'integer' }}",
+                    "step_iri": "/api/3/workflow_steps/3ef26b93-1d3b-5f5d-9490-69e55a99aa26",
+                    "step_name": "Ask Integer"
+                  },
+                  {
+                    "option": "email",
+                    "condition": "{{ vars.input.params.question_kind == 'email' }}",
+                    "step_iri": "/api/3/workflow_steps/1904b733-c346-5a3b-802d-4bb9908add2c",
+                    "step_name": "Ask Email"
+                  },
+                  {
+                    "option": "url",
+                    "condition": "{{ vars.input.params.question_kind == 'url' }}",
+                    "step_iri": "/api/3/workflow_steps/66f1b25d-ce8c-5009-9451-963bef8a1911",
+                    "step_name": "Ask Url"
+                  },
+                  {
+                    "option": "checkbox",
+                    "condition": "{{ vars.input.params.question_kind == 'checkbox' }}",
+                    "step_iri": "/api/3/workflow_steps/56d06394-33cd-5cb1-81e1-6e1bbb50911e",
+                    "step_name": "Ask Checkbox"
+                  },
+                  {
+                    "option": "datetime",
+                    "condition": "{{ vars.input.params.question_kind == 'datetime' }}",
+                    "step_iri": "/api/3/workflow_steps/0fc3295d-157a-5ec6-8702-b86a890ffb10",
+                    "step_name": "Ask Datetime"
+                  },
+                  {
+                    "option": "Else",
+                    "default": true,
+                    "step_iri": "/api/3/workflow_steps/6f8f1aab-5278-5ad0-8993-180773e980b7",
+                    "step_name": "Ask Text"
+                  }
+                ]
+              },
+              "status": null,
+              "top": "250",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/12254cf5-5db7-4b1a-8cb1-3af081924b28",
+              "group": null,
+              "uuid": "3e1a3afd-2772-5ee9-a11a-d4a81d36eb22"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Ask Text",
+              "description": "{{ vars.input.params.question_detail }}",
+              "arguments": {
+                "external_channel_list": [
+                  "CHANNEL_IRI"
+                ],
+                "type": "InputBased",
+                "input": {
+                  "schema": {
+                    "title": "{{ vars.input.params.question_title }}",
+                    "description": "{{ vars.input.params.question_detail }}",
+                    "inputVariables": [
+                      {
+                        "name": "answer",
+                        "type": "string",
+                        "label": "Answer",
+                        "title": "Text",
+                        "usable": true,
+                        "tooltip": "",
+                        "dataType": "text",
+                        "formType": "text",
+                        "required": true,
+                        "_expanded": true,
+                        "templateUrl": "app/components/form/fields/input.html",
+                        "defaultValue": null,
+                        "_previousName": "",
+                        "playbookField": true,
+                        "jinjaExpressionView": true,
+                        "useRecordFieldDefault": false,
+                        "requiredCondition": "required",
+                        "_addRequiredConditions": true
+                      }
+                    ]
+                  }
+                },
+                "record": "",
+                "is_approval": false,
+                "isRecordLinked": false,
+                "owner_detail": {
+                  "isAssigned": false
+                },
+                "step_variables": [],
+                "response_mapping": {
+                  "options": [
+                    {
+                      "option": "Submit",
+                      "primary": true,
+                      "step_iri": "/api/3/workflow_steps/37e5c51e-d982-5bdc-820a-996f398698d3"
+                    }
+                  ],
+                  "duplicateOption": false,
+                  "customSuccessMessage": "Awaiting Playbook resumed successfully."
+                },
+                "email_notification": {
+                  "enabled": false,
+                  "smtpParameters": []
+                },
+                "inline_channel_list": [],
+                "unauthenticated_input": false
+              },
+              "status": null,
+              "top": "380",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/fc04082a-d7dc-4299-96fb-6837b1baa0fe",
+              "group": null,
+              "uuid": "6f8f1aab-5278-5ad0-8993-180773e980b7"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Ask Textarea",
+              "description": "{{ vars.input.params.question_detail }}",
+              "arguments": {
+                "external_channel_list": [
+                  "CHANNEL_IRI"
+                ],
+                "type": "InputBased",
+                "input": {
+                  "schema": {
+                    "title": "{{ vars.input.params.question_title }}",
+                    "description": "{{ vars.input.params.question_detail }}",
+                    "inputVariables": [
+                      {
+                        "name": "answer",
+                        "type": "string",
+                        "label": "Answer",
+                        "title": "Text Area",
+                        "usable": true,
+                        "tooltip": "",
+                        "dataType": "text",
+                        "formType": "textarea",
+                        "required": true,
+                        "_expanded": true,
+                        "templateUrl": "app/components/form/fields/textarea.html",
+                        "defaultValue": null,
+                        "_previousName": "",
+                        "playbookField": true,
+                        "jinjaExpressionView": true,
+                        "useRecordFieldDefault": false,
+                        "requiredCondition": "required",
+                        "_addRequiredConditions": true
+                      }
+                    ]
+                  }
+                },
+                "record": "",
+                "is_approval": false,
+                "isRecordLinked": false,
+                "owner_detail": {
+                  "isAssigned": false
+                },
+                "step_variables": [],
+                "response_mapping": {
+                  "options": [
+                    {
+                      "option": "Submit",
+                      "primary": true,
+                      "step_iri": "/api/3/workflow_steps/8469f125-71f2-5fe8-91b4-7f294a279dfc"
+                    }
+                  ],
+                  "duplicateOption": false,
+                  "customSuccessMessage": "Awaiting Playbook resumed successfully."
+                },
+                "email_notification": {
+                  "enabled": false,
+                  "smtpParameters": []
+                },
+                "inline_channel_list": [],
+                "unauthenticated_input": false
+              },
+              "status": null,
+              "top": "380",
+              "left": "540",
+              "stepType": "/api/3/workflow_step_types/fc04082a-d7dc-4299-96fb-6837b1baa0fe",
+              "group": null,
+              "uuid": "7ef83f82-7092-5af7-b3de-444be0221dad"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Ask Integer",
+              "description": "{{ vars.input.params.question_detail }}",
+              "arguments": {
+                "external_channel_list": [
+                  "CHANNEL_IRI"
+                ],
+                "type": "InputBased",
+                "input": {
+                  "schema": {
+                    "title": "{{ vars.input.params.question_title }}",
+                    "description": "{{ vars.input.params.question_detail }}",
+                    "inputVariables": [
+                      {
+                        "name": "answer",
+                        "type": "integer",
+                        "label": "Answer",
+                        "title": "Integer",
+                        "usable": true,
+                        "tooltip": "",
+                        "dataType": "text",
+                        "formType": "integer",
+                        "required": true,
+                        "_expanded": true,
+                        "templateUrl": "app/components/form/fields/input.html",
+                        "defaultValue": null,
+                        "_previousName": "",
+                        "playbookField": true,
+                        "jinjaExpressionView": true,
+                        "useRecordFieldDefault": false,
+                        "requiredCondition": "required",
+                        "_addRequiredConditions": true
+                      }
+                    ]
+                  }
+                },
+                "record": "",
+                "is_approval": false,
+                "isRecordLinked": false,
+                "owner_detail": {
+                  "isAssigned": false
+                },
+                "step_variables": [],
+                "response_mapping": {
+                  "options": [
+                    {
+                      "option": "Submit",
+                      "primary": true,
+                      "step_iri": "/api/3/workflow_steps/b719e3b0-d0c7-5e50-a7d3-96a42860b9b2"
+                    }
+                  ],
+                  "duplicateOption": false,
+                  "customSuccessMessage": "Awaiting Playbook resumed successfully."
+                },
+                "email_notification": {
+                  "enabled": false,
+                  "smtpParameters": []
+                },
+                "inline_channel_list": [],
+                "unauthenticated_input": false
+              },
+              "status": null,
+              "top": "380",
+              "left": "880",
+              "stepType": "/api/3/workflow_step_types/fc04082a-d7dc-4299-96fb-6837b1baa0fe",
+              "group": null,
+              "uuid": "3ef26b93-1d3b-5f5d-9490-69e55a99aa26"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Ask Email",
+              "description": "{{ vars.input.params.question_detail }}",
+              "arguments": {
+                "external_channel_list": [
+                  "CHANNEL_IRI"
+                ],
+                "type": "InputBased",
+                "input": {
+                  "schema": {
+                    "title": "{{ vars.input.params.question_title }}",
+                    "description": "{{ vars.input.params.question_detail }}",
+                    "inputVariables": [
+                      {
+                        "name": "answer",
+                        "type": "string",
+                        "label": "Answer",
+                        "title": "Email",
+                        "usable": true,
+                        "tooltip": "",
+                        "dataType": "text",
+                        "formType": "email",
+                        "required": true,
+                        "_expanded": true,
+                        "templateUrl": "app/components/form/fields/webAddress.html",
+                        "defaultValue": null,
+                        "_previousName": "",
+                        "playbookField": true,
+                        "jinjaExpressionView": true,
+                        "useRecordFieldDefault": false,
+                        "requiredCondition": "required",
+                        "_addRequiredConditions": true
+                      }
+                    ]
+                  }
+                },
+                "record": "",
+                "is_approval": false,
+                "isRecordLinked": false,
+                "owner_detail": {
+                  "isAssigned": false
+                },
+                "step_variables": [],
+                "response_mapping": {
+                  "options": [
+                    {
+                      "option": "Submit",
+                      "primary": true,
+                      "step_iri": "/api/3/workflow_steps/555d2a39-b890-5038-afb8-6db772eb5545"
+                    }
+                  ],
+                  "duplicateOption": false,
+                  "customSuccessMessage": "Awaiting Playbook resumed successfully."
+                },
+                "email_notification": {
+                  "enabled": false,
+                  "smtpParameters": []
+                },
+                "inline_channel_list": [],
+                "unauthenticated_input": false
+              },
+              "status": null,
+              "top": "380",
+              "left": "1220",
+              "stepType": "/api/3/workflow_step_types/fc04082a-d7dc-4299-96fb-6837b1baa0fe",
+              "group": null,
+              "uuid": "1904b733-c346-5a3b-802d-4bb9908add2c"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Ask Url",
+              "description": "{{ vars.input.params.question_detail }}",
+              "arguments": {
+                "external_channel_list": [
+                  "CHANNEL_IRI"
+                ],
+                "type": "InputBased",
+                "input": {
+                  "schema": {
+                    "title": "{{ vars.input.params.question_title }}",
+                    "description": "{{ vars.input.params.question_detail }}",
+                    "inputVariables": [
+                      {
+                        "name": "answer",
+                        "type": "string",
+                        "label": "Answer",
+                        "title": "URL",
+                        "usable": true,
+                        "tooltip": "",
+                        "dataType": "text",
+                        "formType": "url",
+                        "required": true,
+                        "_expanded": true,
+                        "templateUrl": "app/components/form/fields/webAddress.html",
+                        "defaultValue": null,
+                        "_previousName": "",
+                        "playbookField": true,
+                        "jinjaExpressionView": true,
+                        "useRecordFieldDefault": false,
+                        "requiredCondition": "required",
+                        "_addRequiredConditions": true
+                      }
+                    ]
+                  }
+                },
+                "record": "",
+                "is_approval": false,
+                "isRecordLinked": false,
+                "owner_detail": {
+                  "isAssigned": false
+                },
+                "step_variables": [],
+                "response_mapping": {
+                  "options": [
+                    {
+                      "option": "Submit",
+                      "primary": true,
+                      "step_iri": "/api/3/workflow_steps/2853b5d1-a9b1-5a7e-a81e-c9f42a1b5ea6"
+                    }
+                  ],
+                  "duplicateOption": false,
+                  "customSuccessMessage": "Awaiting Playbook resumed successfully."
+                },
+                "email_notification": {
+                  "enabled": false,
+                  "smtpParameters": []
+                },
+                "inline_channel_list": [],
+                "unauthenticated_input": false
+              },
+              "status": null,
+              "top": "380",
+              "left": "1560",
+              "stepType": "/api/3/workflow_step_types/fc04082a-d7dc-4299-96fb-6837b1baa0fe",
+              "group": null,
+              "uuid": "66f1b25d-ce8c-5009-9451-963bef8a1911"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Ask Checkbox",
+              "description": "{{ vars.input.params.question_detail }}",
+              "arguments": {
+                "external_channel_list": [
+                  "CHANNEL_IRI"
+                ],
+                "type": "InputBased",
+                "input": {
+                  "schema": {
+                    "title": "{{ vars.input.params.question_title }}",
+                    "description": "{{ vars.input.params.question_detail }}",
+                    "inputVariables": [
+                      {
+                        "name": "answer",
+                        "type": "boolean",
+                        "label": "Answer",
+                        "title": "Checkbox",
+                        "usable": true,
+                        "tooltip": "",
+                        "dataType": "checkbox",
+                        "formType": "checkbox",
+                        "required": true,
+                        "_expanded": true,
+                        "templateUrl": "app/components/form/fields/checkbox.html",
+                        "defaultValue": null,
+                        "_previousName": "",
+                        "playbookField": true,
+                        "jinjaExpressionView": true,
+                        "useRecordFieldDefault": false,
+                        "requiredCondition": "required",
+                        "_addRequiredConditions": true
+                      }
+                    ]
+                  }
+                },
+                "record": "",
+                "is_approval": false,
+                "isRecordLinked": false,
+                "owner_detail": {
+                  "isAssigned": false
+                },
+                "step_variables": [],
+                "response_mapping": {
+                  "options": [
+                    {
+                      "option": "Submit",
+                      "primary": true,
+                      "step_iri": "/api/3/workflow_steps/a9916472-1042-5f12-a717-874e434ef9dd"
+                    }
+                  ],
+                  "duplicateOption": false,
+                  "customSuccessMessage": "Awaiting Playbook resumed successfully."
+                },
+                "email_notification": {
+                  "enabled": false,
+                  "smtpParameters": []
+                },
+                "inline_channel_list": [],
+                "unauthenticated_input": false
+              },
+              "status": null,
+              "top": "380",
+              "left": "1900",
+              "stepType": "/api/3/workflow_step_types/fc04082a-d7dc-4299-96fb-6837b1baa0fe",
+              "group": null,
+              "uuid": "56d06394-33cd-5cb1-81e1-6e1bbb50911e"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Ask Datetime",
+              "description": "{{ vars.input.params.question_detail }}",
+              "arguments": {
+                "external_channel_list": [
+                  "CHANNEL_IRI"
+                ],
+                "type": "InputBased",
+                "input": {
+                  "schema": {
+                    "title": "{{ vars.input.params.question_title }}",
+                    "description": "{{ vars.input.params.question_detail }}",
+                    "inputVariables": [
+                      {
+                        "name": "answer",
+                        "type": "string",
+                        "label": "Answer",
+                        "title": "Datetime",
+                        "usable": true,
+                        "tooltip": "",
+                        "dataType": "text",
+                        "formType": "datetime",
+                        "required": true,
+                        "_expanded": true,
+                        "templateUrl": "app/components/form/fields/input.html",
+                        "defaultValue": null,
+                        "_previousName": "",
+                        "playbookField": true,
+                        "jinjaExpressionView": true,
+                        "useRecordFieldDefault": false,
+                        "requiredCondition": "required",
+                        "_addRequiredConditions": true
+                      }
+                    ]
+                  }
+                },
+                "record": "",
+                "is_approval": false,
+                "isRecordLinked": false,
+                "owner_detail": {
+                  "isAssigned": false
+                },
+                "step_variables": [],
+                "response_mapping": {
+                  "options": [
+                    {
+                      "option": "Submit",
+                      "primary": true,
+                      "step_iri": "/api/3/workflow_steps/e11b58ff-7b0f-5b72-a60b-4ab9dd132811"
+                    }
+                  ],
+                  "duplicateOption": false,
+                  "customSuccessMessage": "Awaiting Playbook resumed successfully."
+                },
+                "email_notification": {
+                  "enabled": false,
+                  "smtpParameters": []
+                },
+                "inline_channel_list": [],
+                "unauthenticated_input": false
+              },
+              "status": null,
+              "top": "380",
+              "left": "2240",
+              "stepType": "/api/3/workflow_step_types/fc04082a-d7dc-4299-96fb-6837b1baa0fe",
+              "group": null,
+              "uuid": "0fc3295d-157a-5ec6-8702-b86a890ffb10"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Export Text",
+              "description": null,
+              "arguments": {
+                "answer": "{{ vars.steps.Ask_Text.input.answer }}"
+              },
+              "status": null,
+              "top": "510",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+              "group": null,
+              "uuid": "37e5c51e-d982-5bdc-820a-996f398698d3"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Export Textarea",
+              "description": null,
+              "arguments": {
+                "answer": "{{ vars.steps.Ask_Textarea.input.answer }}"
+              },
+              "status": null,
+              "top": "510",
+              "left": "540",
+              "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+              "group": null,
+              "uuid": "8469f125-71f2-5fe8-91b4-7f294a279dfc"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Export Integer",
+              "description": null,
+              "arguments": {
+                "answer": "{{ vars.steps.Ask_Integer.input.answer }}"
+              },
+              "status": null,
+              "top": "510",
+              "left": "880",
+              "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+              "group": null,
+              "uuid": "b719e3b0-d0c7-5e50-a7d3-96a42860b9b2"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Export Email",
+              "description": null,
+              "arguments": {
+                "answer": "{{ vars.steps.Ask_Email.input.answer }}"
+              },
+              "status": null,
+              "top": "510",
+              "left": "1220",
+              "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+              "group": null,
+              "uuid": "555d2a39-b890-5038-afb8-6db772eb5545"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Export Url",
+              "description": null,
+              "arguments": {
+                "answer": "{{ vars.steps.Ask_Url.input.answer }}"
+              },
+              "status": null,
+              "top": "510",
+              "left": "1560",
+              "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+              "group": null,
+              "uuid": "2853b5d1-a9b1-5a7e-a81e-c9f42a1b5ea6"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Export Checkbox",
+              "description": null,
+              "arguments": {
+                "answer": "{{ vars.steps.Ask_Checkbox.input.answer }}"
+              },
+              "status": null,
+              "top": "510",
+              "left": "1900",
+              "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+              "group": null,
+              "uuid": "a9916472-1042-5f12-a717-874e434ef9dd"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Export Datetime",
+              "description": null,
+              "arguments": {
+                "answer": "{{ vars.steps.Ask_Datetime.input.answer }}"
+              },
+              "status": null,
+              "top": "510",
+              "left": "2240",
+              "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+              "group": null,
+              "uuid": "e11b58ff-7b0f-5b72-a60b-4ab9dd132811"
+            }
+          ],
+          "routes": [
+            {
+              "@type": "WorkflowRoute",
+              "name": "Start -> Route Kind",
+              "targetStep": "/api/3/workflow_steps/3e1a3afd-2772-5ee9-a11a-d4a81d36eb22",
+              "sourceStep": "/api/3/workflow_steps/997d28d7-4cc9-5143-8f5a-ead9956a0a25",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "8bd0e7ff-175a-50f8-a2fa-45256976b28c"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Route Kind -> Ask Text",
+              "targetStep": "/api/3/workflow_steps/6f8f1aab-5278-5ad0-8993-180773e980b7",
+              "sourceStep": "/api/3/workflow_steps/3e1a3afd-2772-5ee9-a11a-d4a81d36eb22",
+              "label": "text",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "45774755-d045-553a-887a-46f275564d6f"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Route Kind -> Ask Textarea",
+              "targetStep": "/api/3/workflow_steps/7ef83f82-7092-5af7-b3de-444be0221dad",
+              "sourceStep": "/api/3/workflow_steps/3e1a3afd-2772-5ee9-a11a-d4a81d36eb22",
+              "label": "textarea",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "9a855b31-e2be-585f-bd9e-28293a474d6f"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Route Kind -> Ask Integer",
+              "targetStep": "/api/3/workflow_steps/3ef26b93-1d3b-5f5d-9490-69e55a99aa26",
+              "sourceStep": "/api/3/workflow_steps/3e1a3afd-2772-5ee9-a11a-d4a81d36eb22",
+              "label": "integer",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "0b58c9ed-c66a-50c6-868a-7b8c6d99989c"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Route Kind -> Ask Email",
+              "targetStep": "/api/3/workflow_steps/1904b733-c346-5a3b-802d-4bb9908add2c",
+              "sourceStep": "/api/3/workflow_steps/3e1a3afd-2772-5ee9-a11a-d4a81d36eb22",
+              "label": "email",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "d5b56fa1-fd35-5ab9-879e-6f1a8daa7791"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Route Kind -> Ask Url",
+              "targetStep": "/api/3/workflow_steps/66f1b25d-ce8c-5009-9451-963bef8a1911",
+              "sourceStep": "/api/3/workflow_steps/3e1a3afd-2772-5ee9-a11a-d4a81d36eb22",
+              "label": "url",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "1e00287f-033c-5009-aec3-486d0c247f2f"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Route Kind -> Ask Checkbox",
+              "targetStep": "/api/3/workflow_steps/56d06394-33cd-5cb1-81e1-6e1bbb50911e",
+              "sourceStep": "/api/3/workflow_steps/3e1a3afd-2772-5ee9-a11a-d4a81d36eb22",
+              "label": "checkbox",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "5b4a1a04-89ea-57d4-859d-af2ac8198afa"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Route Kind -> Ask Datetime",
+              "targetStep": "/api/3/workflow_steps/0fc3295d-157a-5ec6-8702-b86a890ffb10",
+              "sourceStep": "/api/3/workflow_steps/3e1a3afd-2772-5ee9-a11a-d4a81d36eb22",
+              "label": "datetime",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "40f2367a-ac10-582f-82fe-d6dd7ff14024"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Route Kind -> Ask Text",
+              "targetStep": "/api/3/workflow_steps/6f8f1aab-5278-5ad0-8993-180773e980b7",
+              "sourceStep": "/api/3/workflow_steps/3e1a3afd-2772-5ee9-a11a-d4a81d36eb22",
+              "label": "Else",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "321479df-e4e3-51ae-8362-f8ae21470f72"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Ask Text -> Export Text",
+              "targetStep": "/api/3/workflow_steps/37e5c51e-d982-5bdc-820a-996f398698d3",
+              "sourceStep": "/api/3/workflow_steps/6f8f1aab-5278-5ad0-8993-180773e980b7",
+              "label": "Submit",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "6f28e1b0-467d-523f-8f4e-bc0fb8a90129"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Ask Textarea -> Export Textarea",
+              "targetStep": "/api/3/workflow_steps/8469f125-71f2-5fe8-91b4-7f294a279dfc",
+              "sourceStep": "/api/3/workflow_steps/7ef83f82-7092-5af7-b3de-444be0221dad",
+              "label": "Submit",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "5832dfa8-dbb5-5089-b332-c8f147276278"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Ask Integer -> Export Integer",
+              "targetStep": "/api/3/workflow_steps/b719e3b0-d0c7-5e50-a7d3-96a42860b9b2",
+              "sourceStep": "/api/3/workflow_steps/3ef26b93-1d3b-5f5d-9490-69e55a99aa26",
+              "label": "Submit",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "1331c475-9a72-5721-bf2d-d147d39ed5c9"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Ask Email -> Export Email",
+              "targetStep": "/api/3/workflow_steps/555d2a39-b890-5038-afb8-6db772eb5545",
+              "sourceStep": "/api/3/workflow_steps/1904b733-c346-5a3b-802d-4bb9908add2c",
+              "label": "Submit",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "9dbe8afc-29be-52f1-87f4-a97cfee4f5d0"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Ask Url -> Export Url",
+              "targetStep": "/api/3/workflow_steps/2853b5d1-a9b1-5a7e-a81e-c9f42a1b5ea6",
+              "sourceStep": "/api/3/workflow_steps/66f1b25d-ce8c-5009-9451-963bef8a1911",
+              "label": "Submit",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "9864e5c3-91b9-5240-90f9-02fd6f9ed4bd"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Ask Checkbox -> Export Checkbox",
+              "targetStep": "/api/3/workflow_steps/a9916472-1042-5f12-a717-874e434ef9dd",
+              "sourceStep": "/api/3/workflow_steps/56d06394-33cd-5cb1-81e1-6e1bbb50911e",
+              "label": "Submit",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "f498935c-5523-590b-a482-043d5d9ac861"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Ask Datetime -> Export Datetime",
+              "targetStep": "/api/3/workflow_steps/e11b58ff-7b0f-5b72-a60b-4ab9dd132811",
+              "sourceStep": "/api/3/workflow_steps/0fc3295d-157a-5ec6-8702-b86a890ffb10",
+              "label": "Submit",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "f823199c-6ef6-5853-955f-46a863b297f9"
+            }
+          ],
+          "groups": [],
+          "priority": "/api/3/picklists/9e8d41e4-8ada-4a2c-bd02-07f62c6d0a00",
+          "isEditable": true,
+          "uuid": "ed2f545b-dfe1-5e77-99ce-7650a068f008",
+          "isPrivate": false
+        },
+        {
+          "@type": "Workflow",
+          "name": "SOC Containment and Handoff",
+          "aliasName": null,
+          "tag": "",
+          "recordTags": [],
+          "description": "SOC flow. Containment approval with reason, phishing verdict and action, severity and assignee, team lookup for high severity, shift handoff.",
+          "isActive": false,
+          "debug": false,
+          "singleRecordExecution": false,
+          "remoteExecutableFlag": 0,
+          "parameters": [
+            "incident_ref"
+          ],
+          "synchronous": false,
+          "triggerStep": "/api/3/workflow_steps/4aa444f9-ff30-5c71-96ad-a6f0ea7dcf80",
+          "steps": [
+            {
+              "@type": "WorkflowStep",
+              "name": "Start",
+              "description": null,
+              "arguments": {
+                "inputVariables": [
+                  {
+                    "name": "incident_ref"
+                  }
+                ],
+                "title": "SOC: Containment and Handoff",
+                "resources": [
+                  "incidents"
+                ],
+                "route": "27683911-46d6-58f4-997f-d9b6b8b3bab9",
+                "step_variables": {
+                  "input": {
+                    "params": {
+                      "incident_ref": "{{vars.request.data[\"incident_ref\"]}}"
+                    },
+                    "records": "{{vars.input.records}}"
+                  }
+                },
+                "triggerOnSource": true,
+                "triggerOnReplicate": false,
+                "noRecordExecution": true,
+                "singleRecordExecution": false,
+                "__triggerLimit": true,
+                "executeButtonText": "Execute",
+                "showToasterMessage": {
+                  "visible": false,
+                  "messageVisible": true
+                },
+                "displayConditions": {
+                  "incidents": {
+                    "sort": [],
+                    "limit": 30,
+                    "logic": "AND",
+                    "filters": []
+                  }
+                }
+              },
+              "status": null,
+              "top": "120",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/f414d039-bb0d-4e59-9c39-a8f1e880b18a",
+              "group": null,
+              "uuid": "4aa444f9-ff30-5c71-96ad-a6f0ea7dcf80"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Containment Approval",
+              "description": "Give a reason. Approve starts containment; reject records the decision and moves to handoff.",
+              "arguments": {
+                "external_channel_list": [
+                  "CHANNEL_IRI"
+                ],
+                "is_approval": true,
+                "type": "InputBased",
+                "input": {
+                  "schema": {
+                    "title": "Approve containment of the incident?",
+                    "description": "Give a reason. Approve starts containment; reject records the decision and moves to handoff.",
+                    "inputVariables": [
+                      {
+                        "name": "reason",
+                        "type": "string",
+                        "label": "Reason",
+                        "title": "Text Area",
+                        "usable": true,
+                        "tooltip": "",
+                        "dataType": "text",
+                        "formType": "textarea",
+                        "required": true,
+                        "_expanded": true,
+                        "templateUrl": "app/components/form/fields/textarea.html",
+                        "defaultValue": null,
+                        "_previousName": "",
+                        "playbookField": true,
+                        "jinjaExpressionView": true,
+                        "useRecordFieldDefault": false,
+                        "requiredCondition": "required",
+                        "_addRequiredConditions": true
+                      }
+                    ]
+                  }
+                },
+                "record": "",
+                "isRecordLinked": false,
+                "owner_detail": {
+                  "isAssigned": false
+                },
+                "step_variables": [],
+                "response_mapping": {
+                  "options": [
+                    {
+                      "option": "Approve",
+                      "primary": true,
+                      "step_iri": "/api/3/workflow_steps/8b35a5a4-7d6d-55f0-973e-a6ad61682bd2"
+                    },
+                    {
+                      "option": "Reject",
+                      "step_iri": "/api/3/workflow_steps/d68ce40f-8974-563b-ad1a-f221351c9322"
+                    }
+                  ],
+                  "duplicateOption": false,
+                  "customSuccessMessage": "Awaiting Playbook resumed successfully."
+                },
+                "email_notification": {
+                  "enabled": false,
+                  "smtpParameters": []
+                },
+                "inline_channel_list": [],
+                "unauthenticated_input": false
+              },
+              "status": null,
+              "top": "250",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/a19333c2-c822-11ed-afa1-0242ac120002",
+              "group": null,
+              "uuid": "c420f4e3-b051-5e5d-80f0-43308137d0e6"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Record Rejection",
+              "description": null,
+              "arguments": {
+                "outcome": "containment rejected"
+              },
+              "status": null,
+              "top": "380",
+              "left": "540",
+              "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+              "group": null,
+              "uuid": "d68ce40f-8974-563b-ad1a-f221351c9322"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Phishing Verdict",
+              "description": "Choose the verdict. Phishing asks for the action taken.",
+              "arguments": {
+                "external_channel_list": [
+                  "CHANNEL_IRI"
+                ],
+                "type": "DecisionBased",
+                "input": {
+                  "schema": {
+                    "title": "Phishing verdict for the reported message",
+                    "description": "Choose the verdict. Phishing asks for the action taken.",
+                    "inputVariables": []
+                  }
+                },
+                "record": "",
+                "is_approval": false,
+                "isRecordLinked": false,
+                "owner_detail": {
+                  "isAssigned": false
+                },
+                "step_variables": [],
+                "response_mapping": {
+                  "options": [
+                    {
+                      "option": "Phishing",
+                      "primary": true,
+                      "step_iri": "/api/3/workflow_steps/ecd4a1bc-8612-5906-b960-50a95acec881"
+                    },
+                    {
+                      "option": "Benign",
+                      "step_iri": "/api/3/workflow_steps/2291599f-9137-5c9c-b5f9-00fea1d278fc"
+                    },
+                    {
+                      "option": "Unsure",
+                      "step_iri": "/api/3/workflow_steps/2291599f-9137-5c9c-b5f9-00fea1d278fc"
+                    }
+                  ],
+                  "duplicateOption": false,
+                  "customSuccessMessage": "Awaiting Playbook resumed successfully."
+                },
+                "email_notification": {
+                  "enabled": false,
+                  "smtpParameters": []
+                },
+                "inline_channel_list": [],
+                "unauthenticated_input": false
+              },
+              "status": null,
+              "top": "380",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/fc04082a-d7dc-4299-96fb-6837b1baa0fe",
+              "group": null,
+              "uuid": "8b35a5a4-7d6d-55f0-973e-a6ad61682bd2"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Action Detail",
+              "description": null,
+              "arguments": {
+                "apply_async": false,
+                "arguments": {
+                  "question_kind": "textarea",
+                  "question_title": "Describe the action taken",
+                  "question_detail": "Block sender, quarantine, reset password, or none, and why.",
+                  "question_label": "Action",
+                  "question_required": "true"
+                },
+                "workflowReference": "/api/3/workflows/ed2f545b-dfe1-5e77-99ce-7650a068f008"
+              },
+              "status": null,
+              "top": "510",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/74932bdc-b8b6-4d24-88c4-1a4dfbc524f3",
+              "group": null,
+              "uuid": "ecd4a1bc-8612-5906-b960-50a95acec881"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Severity and Assignee",
+              "description": "Set the severity and who owns the incident next.",
+              "arguments": {
+                "external_channel_list": [
+                  "CHANNEL_IRI"
+                ],
+                "type": "InputBased",
+                "input": {
+                  "schema": {
+                    "title": "Severity and assignee",
+                    "description": "Set the severity and who owns the incident next.",
+                    "inputVariables": [
+                      {
+                        "name": "severity",
+                        "type": "array",
+                        "label": "Severity",
+                        "title": "Dynamic List",
+                        "usable": true,
+                        "tooltip": "",
+                        "dataType": "dynamicList",
+                        "formType": "dynamicList",
+                        "required": true,
+                        "_expanded": true,
+                        "templateUrl": "app/components/form/fields/dynamicList.html",
+                        "defaultValue": null,
+                        "_previousName": "",
+                        "playbookField": true,
+                        "jinjaExpressionView": true,
+                        "useRecordFieldDefault": false,
+                        "requiredCondition": "required",
+                        "_addRequiredConditions": true,
+                        "options": [
+                          "Low",
+                          "Medium",
+                          "High",
+                          "Critical"
+                        ],
+                        "collection": false,
+                        "searchable": false,
+                        "mmdUpdate": true,
+                        "lengthConstraint": true,
+                        "allowedGridColumn": false
+                      },
+                      {
+                        "name": "assignee",
+                        "type": "string",
+                        "label": "Assignee email",
+                        "title": "Email",
+                        "usable": true,
+                        "tooltip": "",
+                        "dataType": "text",
+                        "formType": "email",
+                        "required": true,
+                        "_expanded": true,
+                        "templateUrl": "app/components/form/fields/webAddress.html",
+                        "defaultValue": null,
+                        "_previousName": "",
+                        "playbookField": true,
+                        "jinjaExpressionView": true,
+                        "useRecordFieldDefault": false,
+                        "requiredCondition": "required",
+                        "_addRequiredConditions": true
+                      }
+                    ]
+                  }
+                },
+                "record": "",
+                "is_approval": false,
+                "isRecordLinked": false,
+                "owner_detail": {
+                  "isAssigned": false
+                },
+                "step_variables": [],
+                "response_mapping": {
+                  "options": [
+                    {
+                      "option": "Save",
+                      "primary": true,
+                      "step_iri": "/api/3/workflow_steps/238f3ecb-fbe4-538e-8800-f7eb02c073d1"
+                    }
+                  ],
+                  "duplicateOption": false,
+                  "customSuccessMessage": "Awaiting Playbook resumed successfully."
+                },
+                "email_notification": {
+                  "enabled": false,
+                  "smtpParameters": []
+                },
+                "inline_channel_list": [],
+                "unauthenticated_input": false
+              },
+              "status": null,
+              "top": "640",
+              "left": "540",
+              "stepType": "/api/3/workflow_step_types/fc04082a-d7dc-4299-96fb-6837b1baa0fe",
+              "group": null,
+              "uuid": "2291599f-9137-5c9c-b5f9-00fea1d278fc"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Severity Decision",
+              "description": null,
+              "arguments": {
+                "conditions": [
+                  {
+                    "option": "High or critical",
+                    "condition": "{{ vars.steps.Severity_and_Assignee.input.severity in ['High', 'Critical'] }}",
+                    "step_iri": "/api/3/workflow_steps/fcf7ef36-4c19-5f20-a268-17bbd8fdbfd5",
+                    "step_name": "Escalation Team"
+                  },
+                  {
+                    "option": "Else",
+                    "default": true,
+                    "step_iri": "/api/3/workflow_steps/c571334e-66f4-5390-bb7b-8ddd3979bdf9",
+                    "step_name": "Shift Handoff Note"
+                  }
+                ]
+              },
+              "status": null,
+              "top": "770",
+              "left": "540",
+              "stepType": "/api/3/workflow_step_types/12254cf5-5db7-4b1a-8cb1-3af081924b28",
+              "group": null,
+              "uuid": "238f3ecb-fbe4-538e-8800-f7eb02c073d1"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Escalation Team",
+              "description": "Name the Teams team that takes this High or Critical incident. Use the team's display name.",
+              "arguments": {
+                "external_channel_list": [
+                  "CHANNEL_IRI"
+                ],
+                "type": "InputBased",
+                "input": {
+                  "schema": {
+                    "title": "Escalation team",
+                    "description": "Name the Teams team that takes this High or Critical incident. Use the team's display name.",
+                    "inputVariables": [
+                      {
+                        "name": "team_name",
+                        "type": "string",
+                        "label": "Team name",
+                        "title": "Text",
+                        "usable": true,
+                        "tooltip": "",
+                        "dataType": "text",
+                        "formType": "text",
+                        "required": true,
+                        "_expanded": true,
+                        "templateUrl": "app/components/form/fields/input.html",
+                        "defaultValue": null,
+                        "_previousName": "",
+                        "playbookField": true,
+                        "jinjaExpressionView": true,
+                        "useRecordFieldDefault": false,
+                        "requiredCondition": "required",
+                        "_addRequiredConditions": true
+                      }
+                    ]
+                  }
+                },
+                "record": "",
+                "is_approval": false,
+                "isRecordLinked": false,
+                "owner_detail": {
+                  "isAssigned": false
+                },
+                "step_variables": [],
+                "response_mapping": {
+                  "options": [
+                    {
+                      "option": "Save",
+                      "primary": true,
+                      "step_iri": "/api/3/workflow_steps/7f4cab64-588a-5b60-bc51-c5a71dc43998"
+                    }
+                  ],
+                  "duplicateOption": false,
+                  "customSuccessMessage": "Awaiting Playbook resumed successfully."
+                },
+                "email_notification": {
+                  "enabled": false,
+                  "smtpParameters": []
+                },
+                "inline_channel_list": [],
+                "unauthenticated_input": false
+              },
+              "status": null,
+              "top": "900",
+              "left": "540",
+              "stepType": "/api/3/workflow_step_types/fc04082a-d7dc-4299-96fb-6837b1baa0fe",
+              "group": null,
+              "uuid": "fcf7ef36-4c19-5f20-a268-17bbd8fdbfd5"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Find Escalation Team",
+              "description": null,
+              "arguments": {
+                "connector": "microsoft-teams-v2",
+                "operation": "get_groups",
+                "config": "",
+                "params": {
+                  "custom_attributes": {
+                    "$select": "id,displayName",
+                    "$filter": "{{ \"resourceProvisioningOptions/Any(x:x eq 'Team') and displayName eq '\" ~ (vars.steps.Escalation_Team.input.team_name | trim | replace(\"'\", \"''\")) ~ \"'\" }}"
+                  }
+                },
+                "version": "4.0.4",
+                "name": "Microsoft Teams v2",
+                "operationTitle": "Get Groups",
+                "step_variables": [],
+                "pickFromTenant": false
+              },
+              "status": null,
+              "top": "1030",
+              "left": "540",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "7f4cab64-588a-5b60-bc51-c5a71dc43998"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Team Found",
+              "description": null,
+              "arguments": {
+                "conditions": [
+                  {
+                    "option": "Team found",
+                    "condition": "{{ (vars.steps.Find_Escalation_Team.data.value | default([], true) | length) > 0 }}",
+                    "step_iri": "/api/3/workflow_steps/1905680f-c67f-510f-a6f4-dff748d821fb",
+                    "step_name": "Team Lookup"
+                  },
+                  {
+                    "option": "Else",
+                    "default": true,
+                    "step_iri": "/api/3/workflow_steps/2c6ff491-de09-53fd-ae97-1c2e5b7c0c9d",
+                    "step_name": "Team Not Found"
+                  }
+                ]
+              },
+              "status": null,
+              "top": "1160",
+              "left": "540",
+              "stepType": "/api/3/workflow_step_types/12254cf5-5db7-4b1a-8cb1-3af081924b28",
+              "group": null,
+              "uuid": "340f8b6f-dbc4-5d96-92b7-391ef8b905f4"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Team Not Found",
+              "description": null,
+              "arguments": {
+                "outcome": "escalation team not found"
+              },
+              "status": null,
+              "top": "1290",
+              "left": "880",
+              "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+              "group": null,
+              "uuid": "2c6ff491-de09-53fd-ae97-1c2e5b7c0c9d"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Team Lookup",
+              "description": null,
+              "arguments": {
+                "connector": "microsoft-teams-v2",
+                "operation": "get_team",
+                "config": "",
+                "params": {
+                  "group_id": "{{ vars.steps.Find_Escalation_Team.data.value[0].id }}"
+                },
+                "version": "4.0.4",
+                "name": "Microsoft Teams v2",
+                "operationTitle": "Get Team Details",
+                "step_variables": [],
+                "pickFromTenant": false
+              },
+              "status": null,
+              "top": "1290",
+              "left": "540",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "1905680f-c67f-510f-a6f4-dff748d821fb"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Shift Handoff Note",
+              "description": null,
+              "arguments": {
+                "apply_async": false,
+                "arguments": {
+                  "question_kind": "textarea",
+                  "question_title": "Shift handoff note",
+                  "question_detail": "What the next shift must know about this incident.",
+                  "question_label": "Handoff note",
+                  "question_required": "true"
+                },
+                "workflowReference": "/api/3/workflows/ed2f545b-dfe1-5e77-99ce-7650a068f008"
+              },
+              "status": null,
+              "top": "1420",
+              "left": "540",
+              "stepType": "/api/3/workflow_step_types/74932bdc-b8b6-4d24-88c4-1a4dfbc524f3",
+              "group": null,
+              "uuid": "c571334e-66f4-5390-bb7b-8ddd3979bdf9"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Escalate To Next Shift",
+              "description": null,
+              "arguments": {
+                "apply_async": false,
+                "arguments": {
+                  "question_kind": "checkbox",
+                  "question_title": "Escalate to the next shift?",
+                  "question_detail": "Tick to flag this incident for the next shift.",
+                  "question_label": "Escalate",
+                  "question_required": "false"
+                },
+                "workflowReference": "/api/3/workflows/ed2f545b-dfe1-5e77-99ce-7650a068f008"
+              },
+              "status": null,
+              "top": "1550",
+              "left": "540",
+              "stepType": "/api/3/workflow_step_types/74932bdc-b8b6-4d24-88c4-1a4dfbc524f3",
+              "group": null,
+              "uuid": "ce634435-1683-5a5b-a570-7d572ac45750"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Handoff Decision",
+              "description": null,
+              "arguments": {
+                "conditions": [
+                  {
+                    "option": "Escalate",
+                    "condition": "{{ vars.steps.Escalate_To_Next_Shift.answer in [true, 'true', 'True'] }}",
+                    "step_iri": "/api/3/workflow_steps/e57074f6-c9e5-569f-98d7-daddbe10acff",
+                    "step_name": "Set Outcome"
+                  },
+                  {
+                    "option": "Else",
+                    "default": true,
+                    "step_iri": "/api/3/workflow_steps/e57074f6-c9e5-569f-98d7-daddbe10acff",
+                    "step_name": "Set Outcome"
+                  }
+                ]
+              },
+              "status": null,
+              "top": "1680",
+              "left": "540",
+              "stepType": "/api/3/workflow_step_types/12254cf5-5db7-4b1a-8cb1-3af081924b28",
+              "group": null,
+              "uuid": "8d3c88ad-130b-5268-8a55-b47cb0748069"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Set Outcome",
+              "description": null,
+              "arguments": {
+                "outcome": "handoff recorded"
+              },
+              "status": null,
+              "top": "1810",
+              "left": "540",
+              "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+              "group": null,
+              "uuid": "e57074f6-c9e5-569f-98d7-daddbe10acff"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "SOC End",
+              "description": null,
+              "arguments": {
+                "connector": "cyops_utilities",
+                "operation": "no_op",
+                "config": "",
+                "params": {},
+                "version": "3.7.3",
+                "name": "Utilities",
+                "operationTitle": "Utils: No Operation",
+                "step_variables": [],
+                "pickFromTenant": false
+              },
+              "status": null,
+              "top": "1940",
+              "left": "540",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "cdfe1e09-78b3-5766-8729-ad6b078c25cb"
+            }
+          ],
+          "routes": [
+            {
+              "@type": "WorkflowRoute",
+              "name": "Start -> Containment Approval",
+              "targetStep": "/api/3/workflow_steps/c420f4e3-b051-5e5d-80f0-43308137d0e6",
+              "sourceStep": "/api/3/workflow_steps/4aa444f9-ff30-5c71-96ad-a6f0ea7dcf80",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "a91e44d5-6280-5407-a070-5461455d1713"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Containment Approval -> Phishing Verdict",
+              "targetStep": "/api/3/workflow_steps/8b35a5a4-7d6d-55f0-973e-a6ad61682bd2",
+              "sourceStep": "/api/3/workflow_steps/c420f4e3-b051-5e5d-80f0-43308137d0e6",
+              "label": "Approve",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "550612b6-e834-5ae8-b69f-6bcc2b5902be"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Containment Approval -> Record Rejection",
+              "targetStep": "/api/3/workflow_steps/d68ce40f-8974-563b-ad1a-f221351c9322",
+              "sourceStep": "/api/3/workflow_steps/c420f4e3-b051-5e5d-80f0-43308137d0e6",
+              "label": "Reject",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "eaf986f1-7ba5-5184-95ad-ee8355011f38"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Record Rejection -> Shift Handoff Note",
+              "targetStep": "/api/3/workflow_steps/c571334e-66f4-5390-bb7b-8ddd3979bdf9",
+              "sourceStep": "/api/3/workflow_steps/d68ce40f-8974-563b-ad1a-f221351c9322",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "c324996d-598b-5c60-af48-546d920bf3c3"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Phishing Verdict -> Action Detail",
+              "targetStep": "/api/3/workflow_steps/ecd4a1bc-8612-5906-b960-50a95acec881",
+              "sourceStep": "/api/3/workflow_steps/8b35a5a4-7d6d-55f0-973e-a6ad61682bd2",
+              "label": "Phishing",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "509f75d9-8c62-5a65-81b4-1d6fbe25ce7a"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Phishing Verdict -> Severity and Assignee",
+              "targetStep": "/api/3/workflow_steps/2291599f-9137-5c9c-b5f9-00fea1d278fc",
+              "sourceStep": "/api/3/workflow_steps/8b35a5a4-7d6d-55f0-973e-a6ad61682bd2",
+              "label": "Benign",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "d7db0d54-13d2-551b-95da-20210fac870c"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Phishing Verdict -> Severity and Assignee",
+              "targetStep": "/api/3/workflow_steps/2291599f-9137-5c9c-b5f9-00fea1d278fc",
+              "sourceStep": "/api/3/workflow_steps/8b35a5a4-7d6d-55f0-973e-a6ad61682bd2",
+              "label": "Unsure",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "007b138a-4324-529a-8190-56a5881458ae"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Action Detail -> Severity and Assignee",
+              "targetStep": "/api/3/workflow_steps/2291599f-9137-5c9c-b5f9-00fea1d278fc",
+              "sourceStep": "/api/3/workflow_steps/ecd4a1bc-8612-5906-b960-50a95acec881",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "8b0004d3-39f7-5928-b8d1-9e27e27cf2b9"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Severity and Assignee -> Severity Decision",
+              "targetStep": "/api/3/workflow_steps/238f3ecb-fbe4-538e-8800-f7eb02c073d1",
+              "sourceStep": "/api/3/workflow_steps/2291599f-9137-5c9c-b5f9-00fea1d278fc",
+              "label": "Save",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "5f013c7f-ae01-5dc0-9920-2d7ed1289c33"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Severity Decision -> Escalation Team",
+              "targetStep": "/api/3/workflow_steps/fcf7ef36-4c19-5f20-a268-17bbd8fdbfd5",
+              "sourceStep": "/api/3/workflow_steps/238f3ecb-fbe4-538e-8800-f7eb02c073d1",
+              "label": "High or critical",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "a225e0b4-19f8-5d31-95a4-043ff824902d"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Severity Decision -> Shift Handoff Note",
+              "targetStep": "/api/3/workflow_steps/c571334e-66f4-5390-bb7b-8ddd3979bdf9",
+              "sourceStep": "/api/3/workflow_steps/238f3ecb-fbe4-538e-8800-f7eb02c073d1",
+              "label": "Else",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "a6f67f38-e1e1-5aa1-a428-81928cbfc4ce"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Escalation Team -> Find Escalation Team",
+              "targetStep": "/api/3/workflow_steps/7f4cab64-588a-5b60-bc51-c5a71dc43998",
+              "sourceStep": "/api/3/workflow_steps/fcf7ef36-4c19-5f20-a268-17bbd8fdbfd5",
+              "label": "Save",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "761775b2-d0cf-589b-98a2-12cb25319733"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Find Escalation Team -> Team Found",
+              "targetStep": "/api/3/workflow_steps/340f8b6f-dbc4-5d96-92b7-391ef8b905f4",
+              "sourceStep": "/api/3/workflow_steps/7f4cab64-588a-5b60-bc51-c5a71dc43998",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "1cffcda0-a957-56b0-abd9-fbed7053cdee"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Team Found -> Team Lookup",
+              "targetStep": "/api/3/workflow_steps/1905680f-c67f-510f-a6f4-dff748d821fb",
+              "sourceStep": "/api/3/workflow_steps/340f8b6f-dbc4-5d96-92b7-391ef8b905f4",
+              "label": "Team found",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "5f62aa10-1419-576f-a10a-3eeb26388a30"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Team Found -> Team Not Found",
+              "targetStep": "/api/3/workflow_steps/2c6ff491-de09-53fd-ae97-1c2e5b7c0c9d",
+              "sourceStep": "/api/3/workflow_steps/340f8b6f-dbc4-5d96-92b7-391ef8b905f4",
+              "label": "Else",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "14bdfe84-798a-5644-b602-43d2ac56de20"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Team Not Found -> Shift Handoff Note",
+              "targetStep": "/api/3/workflow_steps/c571334e-66f4-5390-bb7b-8ddd3979bdf9",
+              "sourceStep": "/api/3/workflow_steps/2c6ff491-de09-53fd-ae97-1c2e5b7c0c9d",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "7e3c5212-779f-54c6-9f95-ab5f43ce629d"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Team Lookup -> Shift Handoff Note",
+              "targetStep": "/api/3/workflow_steps/c571334e-66f4-5390-bb7b-8ddd3979bdf9",
+              "sourceStep": "/api/3/workflow_steps/1905680f-c67f-510f-a6f4-dff748d821fb",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "c28fa117-ff4f-5025-8fdd-a397fd332782"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Shift Handoff Note -> Escalate To Next Shift",
+              "targetStep": "/api/3/workflow_steps/ce634435-1683-5a5b-a570-7d572ac45750",
+              "sourceStep": "/api/3/workflow_steps/c571334e-66f4-5390-bb7b-8ddd3979bdf9",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "6751b7ec-26e2-526a-a14d-c4bd5f618c2d"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Escalate To Next Shift -> Handoff Decision",
+              "targetStep": "/api/3/workflow_steps/8d3c88ad-130b-5268-8a55-b47cb0748069",
+              "sourceStep": "/api/3/workflow_steps/ce634435-1683-5a5b-a570-7d572ac45750",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "fcf2820e-1ade-5021-8fdf-265ea6532a02"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Handoff Decision -> Set Outcome",
+              "targetStep": "/api/3/workflow_steps/e57074f6-c9e5-569f-98d7-daddbe10acff",
+              "sourceStep": "/api/3/workflow_steps/8d3c88ad-130b-5268-8a55-b47cb0748069",
+              "label": "Escalate",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "cbbb6343-559b-55e1-a7f5-d8590aa38b64"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Handoff Decision -> Set Outcome",
+              "targetStep": "/api/3/workflow_steps/e57074f6-c9e5-569f-98d7-daddbe10acff",
+              "sourceStep": "/api/3/workflow_steps/8d3c88ad-130b-5268-8a55-b47cb0748069",
+              "label": "Else",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "20c6461f-67e7-5470-b14b-e7f67e109ed3"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Set Outcome -> SOC End",
+              "targetStep": "/api/3/workflow_steps/cdfe1e09-78b3-5766-8729-ad6b078c25cb",
+              "sourceStep": "/api/3/workflow_steps/e57074f6-c9e5-569f-98d7-daddbe10acff",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "0286568d-ed21-521a-b8cb-3c13d581d2fa"
+            }
+          ],
+          "groups": [],
+          "priority": "/api/3/picklists/9e8d41e4-8ada-4a2c-bd02-07f62c6d0a00",
+          "isEditable": true,
+          "uuid": "4a4bbd49-c925-583d-a981-9f5fbf412210",
+          "isPrivate": false
+        },
+        {
+          "@type": "Workflow",
+          "name": "NOC Change and Outage",
+          "aliasName": null,
+          "tag": "",
+          "recordTags": [],
+          "description": "NOC flow. Maintenance-window approval with a window start, outage acknowledgement with ETA, customer impact, and on-call escalation accept or decline.",
+          "isActive": false,
+          "debug": false,
+          "singleRecordExecution": false,
+          "remoteExecutableFlag": 0,
+          "parameters": [
+            "change_ref"
+          ],
+          "synchronous": false,
+          "triggerStep": "/api/3/workflow_steps/3c5f98c3-4f4d-53e3-9a3c-c3099c077c82",
+          "steps": [
+            {
+              "@type": "WorkflowStep",
+              "name": "Start",
+              "description": null,
+              "arguments": {
+                "inputVariables": [
+                  {
+                    "name": "change_ref"
+                  }
+                ],
+                "title": "NOC: Change and Outage",
+                "resources": [
+                  "incidents"
+                ],
+                "route": "0924cbcf-5d26-5761-b4ad-d53f4bcab6ed",
+                "step_variables": {
+                  "input": {
+                    "params": {
+                      "change_ref": "{{vars.request.data[\"change_ref\"]}}"
+                    },
+                    "records": "{{vars.input.records}}"
+                  }
+                },
+                "triggerOnSource": true,
+                "triggerOnReplicate": false,
+                "noRecordExecution": true,
+                "singleRecordExecution": false,
+                "__triggerLimit": true,
+                "executeButtonText": "Execute",
+                "showToasterMessage": {
+                  "visible": false,
+                  "messageVisible": true
+                },
+                "displayConditions": {
+                  "incidents": {
+                    "sort": [],
+                    "limit": 30,
+                    "logic": "AND",
+                    "filters": []
+                  }
+                }
+              },
+              "status": null,
+              "top": "120",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/f414d039-bb0d-4e59-9c39-a8f1e880b18a",
+              "group": null,
+              "uuid": "3c5f98c3-4f4d-53e3-9a3c-c3099c077c82"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Window Start",
+              "description": null,
+              "arguments": {
+                "apply_async": false,
+                "arguments": {
+                  "question_kind": "datetime",
+                  "question_title": "Maintenance window start",
+                  "question_detail": "Pick the date and time the window opens.",
+                  "question_label": "Window start",
+                  "question_required": "true"
+                },
+                "workflowReference": "/api/3/workflows/ed2f545b-dfe1-5e77-99ce-7650a068f008"
+              },
+              "status": null,
+              "top": "250",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/74932bdc-b8b6-4d24-88c4-1a4dfbc524f3",
+              "group": null,
+              "uuid": "194dd813-8ad8-5f25-b40c-589827d5f64f"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Change Approval",
+              "description": "Approve to proceed; reject to cancel the window. Give a reason.",
+              "arguments": {
+                "external_channel_list": [
+                  "CHANNEL_IRI"
+                ],
+                "is_approval": true,
+                "type": "InputBased",
+                "input": {
+                  "schema": {
+                    "title": "Approve the change in this maintenance window?",
+                    "description": "Approve to proceed; reject to cancel the window. Give a reason.",
+                    "inputVariables": [
+                      {
+                        "name": "reason",
+                        "type": "string",
+                        "label": "Reason",
+                        "title": "Text Area",
+                        "usable": true,
+                        "tooltip": "",
+                        "dataType": "text",
+                        "formType": "textarea",
+                        "required": true,
+                        "_expanded": true,
+                        "templateUrl": "app/components/form/fields/textarea.html",
+                        "defaultValue": null,
+                        "_previousName": "",
+                        "playbookField": true,
+                        "jinjaExpressionView": true,
+                        "useRecordFieldDefault": false,
+                        "requiredCondition": "required",
+                        "_addRequiredConditions": true
+                      }
+                    ]
+                  }
+                },
+                "record": "",
+                "isRecordLinked": false,
+                "owner_detail": {
+                  "isAssigned": false
+                },
+                "step_variables": [],
+                "response_mapping": {
+                  "options": [
+                    {
+                      "option": "Approve",
+                      "primary": true,
+                      "step_iri": "/api/3/workflow_steps/88db1a9a-06b6-5ca2-a2db-2b9963de8b73"
+                    },
+                    {
+                      "option": "Reject",
+                      "step_iri": "/api/3/workflow_steps/fd8df47e-e14a-585a-85f1-b494e243b8d9"
+                    }
+                  ],
+                  "duplicateOption": false,
+                  "customSuccessMessage": "Awaiting Playbook resumed successfully."
+                },
+                "email_notification": {
+                  "enabled": false,
+                  "smtpParameters": []
+                },
+                "inline_channel_list": [],
+                "unauthenticated_input": false
+              },
+              "status": null,
+              "top": "380",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/a19333c2-c822-11ed-afa1-0242ac120002",
+              "group": null,
+              "uuid": "c1849483-9953-5b34-a959-7027fbb1bfdf"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Change Rejected",
+              "description": null,
+              "arguments": {
+                "outcome": "change rejected"
+              },
+              "status": null,
+              "top": "510",
+              "left": "540",
+              "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+              "group": null,
+              "uuid": "fd8df47e-e14a-585a-85f1-b494e243b8d9"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Outage Ack",
+              "description": "Acknowledge to take ownership. You will be asked for an ETA next.",
+              "arguments": {
+                "external_channel_list": [
+                  "CHANNEL_IRI"
+                ],
+                "type": "DecisionBased",
+                "input": {
+                  "schema": {
+                    "title": "Acknowledge the outage",
+                    "description": "Acknowledge to take ownership. You will be asked for an ETA next.",
+                    "inputVariables": []
+                  }
+                },
+                "record": "",
+                "is_approval": false,
+                "isRecordLinked": false,
+                "owner_detail": {
+                  "isAssigned": false
+                },
+                "step_variables": [],
+                "response_mapping": {
+                  "options": [
+                    {
+                      "option": "Acknowledge",
+                      "primary": true,
+                      "step_iri": "/api/3/workflow_steps/308c3e4d-13e4-5029-86b7-d42e1d1ee356"
+                    }
+                  ],
+                  "duplicateOption": false,
+                  "customSuccessMessage": "Awaiting Playbook resumed successfully."
+                },
+                "email_notification": {
+                  "enabled": false,
+                  "smtpParameters": []
+                },
+                "inline_channel_list": [],
+                "unauthenticated_input": false
+              },
+              "status": null,
+              "top": "510",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/fc04082a-d7dc-4299-96fb-6837b1baa0fe",
+              "group": null,
+              "uuid": "88db1a9a-06b6-5ca2-a2db-2b9963de8b73"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "ETA",
+              "description": null,
+              "arguments": {
+                "apply_async": false,
+                "arguments": {
+                  "question_kind": "datetime",
+                  "question_title": "ETA for restoration",
+                  "question_detail": "When service is expected back.",
+                  "question_label": "ETA",
+                  "question_required": "true"
+                },
+                "workflowReference": "/api/3/workflows/ed2f545b-dfe1-5e77-99ce-7650a068f008"
+              },
+              "status": null,
+              "top": "640",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/74932bdc-b8b6-4d24-88c4-1a4dfbc524f3",
+              "group": null,
+              "uuid": "308c3e4d-13e4-5029-86b7-d42e1d1ee356"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Customer Impact",
+              "description": null,
+              "arguments": {
+                "apply_async": false,
+                "arguments": {
+                  "question_kind": "checkbox",
+                  "question_title": "Customer-facing impact?",
+                  "question_detail": "Tick if customers are affected.",
+                  "question_label": "Customer impact",
+                  "question_required": "false"
+                },
+                "workflowReference": "/api/3/workflows/ed2f545b-dfe1-5e77-99ce-7650a068f008"
+              },
+              "status": null,
+              "top": "770",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/74932bdc-b8b6-4d24-88c4-1a4dfbc524f3",
+              "group": null,
+              "uuid": "3365fd01-f95c-5f37-88a5-11e295f7fbee"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Impact Decision",
+              "description": null,
+              "arguments": {
+                "conditions": [
+                  {
+                    "option": "Customer impact",
+                    "condition": "{{ vars.steps.Customer_Impact.answer in [true, 'true', 'True'] }}",
+                    "step_iri": "/api/3/workflow_steps/ebba904d-e4eb-538f-8145-66b241339311",
+                    "step_name": "Notify Team Name"
+                  },
+                  {
+                    "option": "Else",
+                    "default": true,
+                    "step_iri": "/api/3/workflow_steps/048887c1-e0e1-561b-a2f1-f13a1ee109e0",
+                    "step_name": "Escalation"
+                  }
+                ]
+              },
+              "status": null,
+              "top": "900",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/12254cf5-5db7-4b1a-8cb1-3af081924b28",
+              "group": null,
+              "uuid": "fa246a80-c837-5737-85c3-6473fa91d9df"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Notify Team Name",
+              "description": "Name the Teams team that takes this customer-facing outage. Use the team's display name.",
+              "arguments": {
+                "external_channel_list": [
+                  "CHANNEL_IRI"
+                ],
+                "type": "InputBased",
+                "input": {
+                  "schema": {
+                    "title": "Team to notify",
+                    "description": "Name the Teams team that takes this customer-facing outage. Use the team's display name.",
+                    "inputVariables": [
+                      {
+                        "name": "team_name",
+                        "type": "string",
+                        "label": "Team name",
+                        "title": "Text",
+                        "usable": true,
+                        "tooltip": "",
+                        "dataType": "text",
+                        "formType": "text",
+                        "required": true,
+                        "_expanded": true,
+                        "templateUrl": "app/components/form/fields/input.html",
+                        "defaultValue": null,
+                        "_previousName": "",
+                        "playbookField": true,
+                        "jinjaExpressionView": true,
+                        "useRecordFieldDefault": false,
+                        "requiredCondition": "required",
+                        "_addRequiredConditions": true
+                      }
+                    ]
+                  }
+                },
+                "record": "",
+                "is_approval": false,
+                "isRecordLinked": false,
+                "owner_detail": {
+                  "isAssigned": false
+                },
+                "step_variables": [],
+                "response_mapping": {
+                  "options": [
+                    {
+                      "option": "Save",
+                      "primary": true,
+                      "step_iri": "/api/3/workflow_steps/7200a545-9bfd-5f2d-aaac-429b66228b16"
+                    }
+                  ],
+                  "duplicateOption": false,
+                  "customSuccessMessage": "Awaiting Playbook resumed successfully."
+                },
+                "email_notification": {
+                  "enabled": false,
+                  "smtpParameters": []
+                },
+                "inline_channel_list": [],
+                "unauthenticated_input": false
+              },
+              "status": null,
+              "top": "1030",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/fc04082a-d7dc-4299-96fb-6837b1baa0fe",
+              "group": null,
+              "uuid": "ebba904d-e4eb-538f-8145-66b241339311"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Find Notify Team",
+              "description": null,
+              "arguments": {
+                "connector": "microsoft-teams-v2",
+                "operation": "get_groups",
+                "config": "",
+                "params": {
+                  "custom_attributes": {
+                    "$select": "id,displayName",
+                    "$filter": "{{ \"resourceProvisioningOptions/Any(x:x eq 'Team') and displayName eq '\" ~ (vars.steps.Notify_Team_Name.input.team_name | trim | replace(\"'\", \"''\")) ~ \"'\" }}"
+                  }
+                },
+                "version": "4.0.4",
+                "name": "Microsoft Teams v2",
+                "operationTitle": "Get Groups",
+                "step_variables": [],
+                "pickFromTenant": false
+              },
+              "status": null,
+              "top": "1160",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "7200a545-9bfd-5f2d-aaac-429b66228b16"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Notify Team Found",
+              "description": null,
+              "arguments": {
+                "conditions": [
+                  {
+                    "option": "Team found",
+                    "condition": "{{ (vars.steps.Find_Notify_Team.data.value | default([], true) | length) > 0 }}",
+                    "step_iri": "/api/3/workflow_steps/ba1878b3-302f-5c35-804d-94ab47163b7b",
+                    "step_name": "Notify Team"
+                  },
+                  {
+                    "option": "Else",
+                    "default": true,
+                    "step_iri": "/api/3/workflow_steps/19acb805-9eda-508b-9d21-819a22cb9cec",
+                    "step_name": "Notify Team Not Found"
+                  }
+                ]
+              },
+              "status": null,
+              "top": "1290",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/12254cf5-5db7-4b1a-8cb1-3af081924b28",
+              "group": null,
+              "uuid": "5c7c1e23-5a7e-54dc-b66f-90d5b2e57090"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Notify Team Not Found",
+              "description": null,
+              "arguments": {
+                "notify_outcome": "notify team not found"
+              },
+              "status": null,
+              "top": "1420",
+              "left": "540",
+              "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+              "group": null,
+              "uuid": "19acb805-9eda-508b-9d21-819a22cb9cec"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Notify Team",
+              "description": null,
+              "arguments": {
+                "connector": "microsoft-teams-v2",
+                "operation": "get_team",
+                "config": "",
+                "params": {
+                  "group_id": "{{ vars.steps.Find_Notify_Team.data.value[0].id }}"
+                },
+                "version": "4.0.4",
+                "name": "Microsoft Teams v2",
+                "operationTitle": "Get Team Details",
+                "step_variables": [],
+                "pickFromTenant": false
+              },
+              "status": null,
+              "top": "1420",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "ba1878b3-302f-5c35-804d-94ab47163b7b"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Escalation",
+              "description": "Accept to take the escalation (give minutes to acknowledge), or decline with a reason.",
+              "arguments": {
+                "external_channel_list": [
+                  "CHANNEL_IRI"
+                ],
+                "type": "DecisionBased",
+                "input": {
+                  "schema": {
+                    "title": "On-call escalation",
+                    "description": "Accept to take the escalation (give minutes to acknowledge), or decline with a reason.",
+                    "inputVariables": []
+                  }
+                },
+                "record": "",
+                "is_approval": false,
+                "isRecordLinked": false,
+                "owner_detail": {
+                  "isAssigned": false
+                },
+                "step_variables": [],
+                "response_mapping": {
+                  "options": [
+                    {
+                      "option": "Accept",
+                      "primary": true,
+                      "step_iri": "/api/3/workflow_steps/c4fac18d-b86b-5e7d-878e-6c9cae9fad6b"
+                    },
+                    {
+                      "option": "Decline",
+                      "step_iri": "/api/3/workflow_steps/affb1eaf-afae-5ddb-ba54-504793917b41"
+                    }
+                  ],
+                  "duplicateOption": false,
+                  "customSuccessMessage": "Awaiting Playbook resumed successfully."
+                },
+                "email_notification": {
+                  "enabled": false,
+                  "smtpParameters": []
+                },
+                "inline_channel_list": [],
+                "unauthenticated_input": false
+              },
+              "status": null,
+              "top": "1550",
+              "left": "540",
+              "stepType": "/api/3/workflow_step_types/fc04082a-d7dc-4299-96fb-6837b1baa0fe",
+              "group": null,
+              "uuid": "048887c1-e0e1-561b-a2f1-f13a1ee109e0"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Minutes To Ack",
+              "description": null,
+              "arguments": {
+                "apply_async": false,
+                "arguments": {
+                  "question_kind": "integer",
+                  "question_title": "Minutes to acknowledge",
+                  "question_detail": "How many minutes until you acknowledge the page.",
+                  "question_label": "Minutes",
+                  "question_required": "true"
+                },
+                "workflowReference": "/api/3/workflows/ed2f545b-dfe1-5e77-99ce-7650a068f008"
+              },
+              "status": null,
+              "top": "1680",
+              "left": "540",
+              "stepType": "/api/3/workflow_step_types/74932bdc-b8b6-4d24-88c4-1a4dfbc524f3",
+              "group": null,
+              "uuid": "c4fac18d-b86b-5e7d-878e-6c9cae9fad6b"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Decline Reason",
+              "description": null,
+              "arguments": {
+                "apply_async": false,
+                "arguments": {
+                  "question_kind": "textarea",
+                  "question_title": "Why are you declining?",
+                  "question_detail": "Say who should take it instead.",
+                  "question_label": "Reason",
+                  "question_required": "true"
+                },
+                "workflowReference": "/api/3/workflows/ed2f545b-dfe1-5e77-99ce-7650a068f008"
+              },
+              "status": null,
+              "top": "1680",
+              "left": "880",
+              "stepType": "/api/3/workflow_step_types/74932bdc-b8b6-4d24-88c4-1a4dfbc524f3",
+              "group": null,
+              "uuid": "affb1eaf-afae-5ddb-ba54-504793917b41"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "NOC Done",
+              "description": null,
+              "arguments": {
+                "outcome": "noc complete"
+              },
+              "status": null,
+              "top": "1810",
+              "left": "540",
+              "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+              "group": null,
+              "uuid": "9201b369-6ac5-51d7-9422-6548a679d3e4"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "NOC End",
+              "description": null,
+              "arguments": {
+                "connector": "cyops_utilities",
+                "operation": "no_op",
+                "config": "",
+                "params": {},
+                "version": "3.7.3",
+                "name": "Utilities",
+                "operationTitle": "Utils: No Operation",
+                "step_variables": [],
+                "pickFromTenant": false
+              },
+              "status": null,
+              "top": "1940",
+              "left": "540",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "1cf76ad4-859e-5101-9082-422efc5e0061"
+            }
+          ],
+          "routes": [
+            {
+              "@type": "WorkflowRoute",
+              "name": "Start -> Window Start",
+              "targetStep": "/api/3/workflow_steps/194dd813-8ad8-5f25-b40c-589827d5f64f",
+              "sourceStep": "/api/3/workflow_steps/3c5f98c3-4f4d-53e3-9a3c-c3099c077c82",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "a7928b71-17c4-59cc-85a6-004e27a32d1c"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Window Start -> Change Approval",
+              "targetStep": "/api/3/workflow_steps/c1849483-9953-5b34-a959-7027fbb1bfdf",
+              "sourceStep": "/api/3/workflow_steps/194dd813-8ad8-5f25-b40c-589827d5f64f",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "24b5216e-22e1-500d-99ad-f559b34bf90a"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Change Approval -> Outage Ack",
+              "targetStep": "/api/3/workflow_steps/88db1a9a-06b6-5ca2-a2db-2b9963de8b73",
+              "sourceStep": "/api/3/workflow_steps/c1849483-9953-5b34-a959-7027fbb1bfdf",
+              "label": "Approve",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "48427153-7d70-5fb2-bbb1-70c2ec4343d0"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Change Approval -> Change Rejected",
+              "targetStep": "/api/3/workflow_steps/fd8df47e-e14a-585a-85f1-b494e243b8d9",
+              "sourceStep": "/api/3/workflow_steps/c1849483-9953-5b34-a959-7027fbb1bfdf",
+              "label": "Reject",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "5bfe9523-eff6-5b9c-ac11-8e4088edb332"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Change Rejected -> NOC End",
+              "targetStep": "/api/3/workflow_steps/1cf76ad4-859e-5101-9082-422efc5e0061",
+              "sourceStep": "/api/3/workflow_steps/fd8df47e-e14a-585a-85f1-b494e243b8d9",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "385f077e-c578-550a-9c77-6dd3528a6ced"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Outage Ack -> ETA",
+              "targetStep": "/api/3/workflow_steps/308c3e4d-13e4-5029-86b7-d42e1d1ee356",
+              "sourceStep": "/api/3/workflow_steps/88db1a9a-06b6-5ca2-a2db-2b9963de8b73",
+              "label": "Acknowledge",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "fc039ccc-5752-51f7-ba5a-326195d3fb05"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "ETA -> Customer Impact",
+              "targetStep": "/api/3/workflow_steps/3365fd01-f95c-5f37-88a5-11e295f7fbee",
+              "sourceStep": "/api/3/workflow_steps/308c3e4d-13e4-5029-86b7-d42e1d1ee356",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "7d57fdda-387a-56dc-9cfa-27eec29cabd2"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Customer Impact -> Impact Decision",
+              "targetStep": "/api/3/workflow_steps/fa246a80-c837-5737-85c3-6473fa91d9df",
+              "sourceStep": "/api/3/workflow_steps/3365fd01-f95c-5f37-88a5-11e295f7fbee",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "e30b47ff-5102-53bd-a652-ff4346130151"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Impact Decision -> Notify Team Name",
+              "targetStep": "/api/3/workflow_steps/ebba904d-e4eb-538f-8145-66b241339311",
+              "sourceStep": "/api/3/workflow_steps/fa246a80-c837-5737-85c3-6473fa91d9df",
+              "label": "Customer impact",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "950a6b66-5947-5f3b-a1fb-26e2370cd9f4"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Impact Decision -> Escalation",
+              "targetStep": "/api/3/workflow_steps/048887c1-e0e1-561b-a2f1-f13a1ee109e0",
+              "sourceStep": "/api/3/workflow_steps/fa246a80-c837-5737-85c3-6473fa91d9df",
+              "label": "Else",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "7c043b3e-1e44-5932-b68a-84a47354f75a"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Notify Team Name -> Find Notify Team",
+              "targetStep": "/api/3/workflow_steps/7200a545-9bfd-5f2d-aaac-429b66228b16",
+              "sourceStep": "/api/3/workflow_steps/ebba904d-e4eb-538f-8145-66b241339311",
+              "label": "Save",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "4b67b339-0126-57cf-a959-bcea169c8089"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Find Notify Team -> Notify Team Found",
+              "targetStep": "/api/3/workflow_steps/5c7c1e23-5a7e-54dc-b66f-90d5b2e57090",
+              "sourceStep": "/api/3/workflow_steps/7200a545-9bfd-5f2d-aaac-429b66228b16",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "9aa5cea2-7637-524b-a517-5fab46284741"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Notify Team Found -> Notify Team",
+              "targetStep": "/api/3/workflow_steps/ba1878b3-302f-5c35-804d-94ab47163b7b",
+              "sourceStep": "/api/3/workflow_steps/5c7c1e23-5a7e-54dc-b66f-90d5b2e57090",
+              "label": "Team found",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "71d6b1cc-dc38-558f-b13c-05a8efc20fe0"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Notify Team Found -> Notify Team Not Found",
+              "targetStep": "/api/3/workflow_steps/19acb805-9eda-508b-9d21-819a22cb9cec",
+              "sourceStep": "/api/3/workflow_steps/5c7c1e23-5a7e-54dc-b66f-90d5b2e57090",
+              "label": "Else",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "19b2fd07-cd60-50d4-8811-181eb5d8a74a"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Notify Team Not Found -> Escalation",
+              "targetStep": "/api/3/workflow_steps/048887c1-e0e1-561b-a2f1-f13a1ee109e0",
+              "sourceStep": "/api/3/workflow_steps/19acb805-9eda-508b-9d21-819a22cb9cec",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "b602fe13-4705-564b-bced-a489cd07fe5d"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Notify Team -> Escalation",
+              "targetStep": "/api/3/workflow_steps/048887c1-e0e1-561b-a2f1-f13a1ee109e0",
+              "sourceStep": "/api/3/workflow_steps/ba1878b3-302f-5c35-804d-94ab47163b7b",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "92f3b8c7-d97a-58eb-8717-4e032945a6ce"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Escalation -> Minutes To Ack",
+              "targetStep": "/api/3/workflow_steps/c4fac18d-b86b-5e7d-878e-6c9cae9fad6b",
+              "sourceStep": "/api/3/workflow_steps/048887c1-e0e1-561b-a2f1-f13a1ee109e0",
+              "label": "Accept",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "67ad6c29-e144-54dc-81bb-2c9a521841a4"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Escalation -> Decline Reason",
+              "targetStep": "/api/3/workflow_steps/affb1eaf-afae-5ddb-ba54-504793917b41",
+              "sourceStep": "/api/3/workflow_steps/048887c1-e0e1-561b-a2f1-f13a1ee109e0",
+              "label": "Decline",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "71815fb2-6751-57e0-9bb9-bd27b6ca7111"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Minutes To Ack -> NOC Done",
+              "targetStep": "/api/3/workflow_steps/9201b369-6ac5-51d7-9422-6548a679d3e4",
+              "sourceStep": "/api/3/workflow_steps/c4fac18d-b86b-5e7d-878e-6c9cae9fad6b",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "8393f723-d52f-5039-bf0e-c8166be0bded"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Decline Reason -> NOC Done",
+              "targetStep": "/api/3/workflow_steps/9201b369-6ac5-51d7-9422-6548a679d3e4",
+              "sourceStep": "/api/3/workflow_steps/affb1eaf-afae-5ddb-ba54-504793917b41",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "ce943545-0ed0-5c8a-a7b0-11972085572a"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "NOC Done -> NOC End",
+              "targetStep": "/api/3/workflow_steps/1cf76ad4-859e-5101-9082-422efc5e0061",
+              "sourceStep": "/api/3/workflow_steps/9201b369-6ac5-51d7-9422-6548a679d3e4",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "302738f1-7ee5-54bc-99dc-c0a8f9dc13e8"
+            }
+          ],
+          "groups": [],
+          "priority": "/api/3/picklists/9e8d41e4-8ada-4a2c-bd02-07f62c6d0a00",
+          "isEditable": true,
+          "uuid": "a828791c-2e99-5f1c-b74d-d98ef6b88297",
+          "isPrivate": false
+        }
+      ]
+    }
+  ]
+}

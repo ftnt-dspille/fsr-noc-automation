@@ -12,7 +12,7 @@ that **acts in Teams**. Pick the shape first  --  the rest follows.
 ## First decision: does the run need an answer?
 
 - The run **waits**  --  an approval, a filled form, a choice that routes the flow. That is a **Manual Input**
-  step wired to the Teams channel (the wiring is [section 3.3 on the setup page](/chapter-10-microsoft-teams/01-setup-and-requirements#33-wire-every-manual-input-step-to-the-teams-channel)).
+  step wired to the Teams channel (the wiring is [section 3.4 on the setup page](/chapter-10-microsoft-teams/01-setup-and-requirements#34-wire-every-manual-input-step-to-the-teams-channel)).
   The platform pauses the run, renders the form as a card, resumes on the click, deletes the card, and runs
   the timeout branch if nobody answers.
 - The playbook **acts**  --  create the team or channel, post a notice, look up a team, schedule a meeting.
@@ -49,7 +49,7 @@ it passes.
 The connector resolves the target conversation in order: the bot operation's explicit `conversation_id`
 parameter when a playbook step calls it directly, then the bot context of the conversation the run was
 triggered from, then the step's recipients field  --  which for the Teams channel holds the conversation id,
-not an email address ([section 3.3](/chapter-10-microsoft-teams/01-setup-and-requirements#33-wire-every-manual-input-step-to-the-teams-channel)
+not an email address ([section 3.4](/chapter-10-microsoft-teams/01-setup-and-requirements#34-wire-every-manual-input-step-to-the-teams-channel)
 has the details).
 
 Then the audience rule: a card in a 1:1 chat can only be answered by its recipient; a card in a channel can

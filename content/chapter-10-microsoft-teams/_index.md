@@ -22,9 +22,10 @@ resumes the run.
 
 ## Before you start
 
-- A FortiSOAR appliance with the Microsoft Teams v2 connector, and the three form playbooks in the
-  demo collection (the collection's working name was `Teams Forms Lab` before its release rename, so a
-  box that hosted the development builds still shows both names).
+- A FortiSOAR appliance with the Microsoft Teams v2 connector and the three form playbooks
+  (the **Teams Forms Lab** collection). [Setup, section 3.1](01-setup-and-requirements#31-download-and-install-the-connector-and-the-form-playbooks)
+  downloads both -- from this chapter or from [soarshelf](https://soarshelf.pages.dev) -- and walks
+  the upload and import.
 - The Microsoft 365 side stood up: two Entra app registrations, the Azure Bot with its Teams channel,
   the app package installed, and a test team. [Setup](01-setup-and-requirements) walks every piece, on
   the Microsoft tenant side and the FortiSOAR side, plus the card-delivery path between them.

@@ -50,7 +50,7 @@ surface they serve:
 | Chats | `Chat.Create`, `Chat.ReadBasic.All`, `Chat.ReadWrite.All`, `ChatMember.Read.All`, `ChatMember.ReadWrite.All` | the 1:1 and group-chat delivery options the sender supports |
 | People | `Presence.Read.All`, `Directory.Read.All` | presence and directory lookups behind the people-facing operations |
 
-![The New registration form: the connector app's name filled in, single-tenant accounts, and the Register button](setup-ms-app-register.png?height=500px)
+![The New registration form: the connector app's name filled in, single-tenant accounts, and the Register button](../setup-ms-app-register.png?height=500px)
 
 Two registrations rather than one shared identity, because the halves authenticate
 differently: the connector app exchanges its tenant id, client id and secret for a Graph
@@ -63,39 +63,39 @@ identity.
 
 The **App registrations** list then shows both rows, each with its own **Application (client)
 ID**. Copy both ids somewhere you can paste from  --  the Azure Bot form ([section 2.3](#23-create-the-azure-bot-and-enable-its-teams-channel)) and the
-connector configuration ([section 3.1](#31-configure-the-connector)) both want them.
+connector configuration ([section 3.2](#32-configure-the-connector)) both want them.
 
-![The two app registrations in one list: the connector app and the bot app, each with its own client id and secret](setup-ms-app-registrations.png?height=500px)
+![The two app registrations in one list: the connector app and the bot app, each with its own client id and secret](../setup-ms-app-registrations.png?height=500px)
 
 Give the connector app its Graph roles: open it, go to **API permissions**, **Add a
 permission**, **Microsoft Graph**, and switch the picker to **Application permissions**.
 Search for each role from the list above, tick it, and let the selection pile up  --  **Add
 permissions** applies the whole selection at once.
 
-![The permission picker: Microsoft Graph's Application permissions tab with the roles selected  --  Add permissions applies the whole selection at once](setup-ms-api-permissions-picker.png?height=500px)
+![The permission picker: Microsoft Graph's Application permissions tab with the roles selected  --  Add permissions applies the whole selection at once](../setup-ms-api-permissions-picker.png?height=500px)
 
 Back on the **API permissions** page, finish with **Grant admin consent for** your tenant
 (the button on that page, confirmed with **Yes**). Every row's status then flips to a green
 **Granted for** your tenant  --  a row left **Not granted** is the 403 you have not had yet.
 
-![The connector app's Microsoft Graph permissions sorted by type: the application-permission rows, granted for the tenant](setup-ms-api-permissions.png?height=500px)
+![The connector app's Microsoft Graph permissions sorted by type: the application-permission rows, granted for the tenant](../setup-ms-api-permissions.png?height=500px)
 
 The connector's client secret comes from **Certificates & secrets > Client secrets > New
 client secret**: a description, keep the suggested expiry, **Add**.
 
-![The New client secret panel: the description filled in, before Add  --  the portal shows the secret's value exactly once, right after the Add](setup-ms-client-secret-add.png?height=500px)
+![The New client secret panel: the description filled in, before Add  --  the portal shows the secret's value exactly once, right after the Add](../setup-ms-client-secret-add.png?height=500px)
 
 The **Value** shows exactly once, right after the Add  --  copy it before you leave the page.
 From then on the portal masks it: the secrets list shows only the description, expiry and
 id, and a lost value means a new secret, not a recovery.
 
-![The connector app's client secret: the portal masks the value permanently  --  only the secret's description, expiry and id are ever shown](setup-ms-client-secret.png)
+![The connector app's client secret: the portal masks the value permanently  --  only the secret's description, expiry and id are ever shown](../setup-ms-client-secret.png)
 
 The bot app gets none of this except its own secret: its **API permissions** page stays
 empty, **No permissions configured**  --  that emptiness is the point, so do not add roles to
 it "to be safe".
 
-![The bot app's API permissions page: no configured permissions  --  the bot never calls Graph, so it carries no roles](setup-ms-bot-app-no-permissions.png?height=500px)
+![The bot app's API permissions page: no configured permissions  --  the bot never calls Graph, so it carries no roles](../setup-ms-bot-app-no-permissions.png?height=500px)
 
 ### 2.2 Allow custom app upload
 
@@ -103,7 +103,7 @@ In the [Teams admin center](https://admin.teams.microsoft.com), open **Teams app
 **Setup policies**, and allow custom app upload (or turn it on org-wide). A new tenant can take
 up to half an hour before this page behaves.
 
-![The Global (Org-wide default) setup policy with Upload custom apps turned on](setup-ms-setup-policy.png?height=500px)
+![The Global (Org-wide default) setup policy with Upload custom apps turned on](../setup-ms-setup-policy.png?height=500px)
 
 ### 2.3 Create the Azure Bot and enable its Teams channel
 
@@ -113,7 +113,7 @@ unique across all of Azure  --  place it in a resource group, and under **Micros
 **Use existing app registration** and paste the bot app's **Application (client) ID** from
 [section 2.1](#21-register-two-entra-apps-and-keep-them-separate); the form then fixes the app as **Single Tenant**.
 
-![The Azure Bot creation form: the bot handle, the existing bot app registration as the Microsoft App ID, Single Tenant, and the free F0 tier](setup-ms-bot-create.png?height=700px)
+![The Azure Bot creation form: the bot handle, the existing bot app registration as the Microsoft App ID, Single Tenant, and the free F0 tier](../setup-ms-bot-create.png?height=700px)
 
 Enable its **Teams** channel, and leave the messaging endpoint pointing at the receiver you
 deploy in [section 4](#4-the-card-delivery-path)  --  the endpoint is the one public URL in the path. Check the channel's
@@ -125,18 +125,18 @@ set `acceptedTerms` to true inside `properties.properties`, and PUT the full res
 PUT that carries only the flag is refused with **CHANNEL_NOT_SUPPORTED**  --  the resource must
 go back whole.
 
-![The bot's Configuration page: the messaging endpoint at the receiver, with the host shown as a placeholder, plus the bot app's id and tenant](setup-ms-bot-endpoint.png?height=500px)
+![The bot's Configuration page: the messaging endpoint at the receiver, with the host shown as a placeholder, plus the bot app's id and tenant](../setup-ms-bot-endpoint.png?height=500px)
 
 The **Teams** channel is added on the bot's **Channels** page: select **Microsoft Teams**, save, and
 the page lists it as enabled. That channel is what card delivery rides  --  with the accepted-terms
 caveat the paragraph above covers.
 
-![The Azure Bot's channels: the Microsoft Teams channel is enabled](setup-ms-bot-channels.png?height=500px)
+![The Azure Bot's channels: the Microsoft Teams channel is enabled](../setup-ms-bot-channels.png?height=500px)
 
 The Azure side ends up three free-tier pieces: the bot, the receiver function, and its storage
 account  --  they meet again in [section 4](#4-the-card-delivery-path).
 
-![The resource group after setup: the Azure Bot, the receiver's Function App (its host shown as a placeholder), its Application Insights resource, and the Storage account](setup-ms-azure-rg.png)
+![The resource group after setup: the Azure Bot, the receiver's Function App (its host shown as a placeholder), its Application Insights resource, and the Storage account](../setup-ms-azure-rg.png)
 
 ### 2.4 Build, upload, and install the app package
 
@@ -153,13 +153,13 @@ account  --  they meet again in [section 4](#4-the-card-delivery-path).
    App ID and lists the manifest's application id  --  the bot app's  --  as **External app ID**; two
    apps sharing a display name are separate entries there, told apart by that id.
 
-![The app's catalog page: published version 1.0.1, and the Upload file control that publishes a package](setup-ms-upload-app.png)
+![The app's catalog page: published version 1.0.1, and the Upload file control that publishes a package](../setup-ms-upload-app.png)
 
 In the Teams client the same upload sits behind **Upload an app** in **Manage your apps**  --  the
 **Upload an app to your org's app catalog** choice publishes the package. That control is what
 [section 2.2](#22-allow-custom-app-upload)'s custom-app policy unlocks for the person uploading.
 
-![The Teams client's Upload an app dialog: publish to your org's app catalog, or submit the package to your IT admin for approval](setup-ms-client-upload.png?height=500px)
+![The Teams client's Upload an app dialog: publish to your org's app catalog, or submit the package to your IT admin for approval](../setup-ms-client-upload.png?height=500px)
 
 3. Install it into the test team, **and** install it personally for every test user who will
    click cards. The personal install is not optional: the Teams client only sends card submits
@@ -167,7 +167,7 @@ In the Teams client the same upload sits behind **Upload an app** in **Manage yo
    The bot's Teams channel health log records the failure the personal install prevents:
    `Bot is not installed in user's personal scope`.
 
-![The app in the org's app catalog: unblocked and available to everyone](setup-ms-manage-apps.png)
+![The app in the org's app catalog: unblocked and available to everyone](../setup-ms-manage-apps.png)
 
 Both installs start from the app's store dialog  --  find the app in the org's catalog (**Store** >
 **Built for your org**, or its row in **Manage your apps**) and open it. **Add** installs it for the
@@ -175,18 +175,59 @@ signed-in user; the dialog's team picker adds it to the test team and one of its
 dialog below shows **Open** rather than **Add** because this test user already has the app  --  an
 installed app's dialog doubles as the check that the personal install is still there.
 
-![The app's store dialog for a test user: Open, because the app is already installed for them, and the team channels it can open in](setup-ms-teams-app.png?height=600px)
+![The app's store dialog for a test user: Open, because the app is already installed for them, and the team channels it can open in](../setup-ms-teams-app.png?height=600px)
 
 ### 2.5 Seed the test team
 
 Create the team and the channels your playbooks address, with the owner and members from
 [section 1](#1-what-you-need-before-you-start).
 
-![The test team in the Teams client: the SOAR Lab team with the alerts and General channels the demo playbooks address](setup-ms-test-team.png)
+![The test team in the Teams client: the SOAR Lab team with the alerts and General channels the demo playbooks address](../setup-ms-test-team.png)
 
 ## 3. The FortiSOAR side
 
-### 3.1 Configure the connector
+### 3.1 Download and install the connector and the form playbooks
+
+This chapter needs two things on the box: the **Microsoft Teams v2** connector and the three form
+playbooks it drives. Both are published on [soarshelf](https://soarshelf.pages.dev):
+
+- [Microsoft Teams v2, the connector](https://soarshelf.pages.dev/items/post-manage-and-approve-in-microsoft-teams-through-graph)
+- [the Teams forms collection](https://soarshelf.pages.dev/items/microsoft-teams-approvals-forms-for-soc-escalation-noc-chang), the three form playbooks
+
+![The connector's soarshelf listing: version 4.0.4, the Download button, the package name and its sha256](../setup-soarshelf-connector.png?height=500px)
+
+Take the same two files from this chapter:
+
+{{% resources style="blue" title="Download me" pattern="microsoft-teams-*" /%}}
+
+1. On the box, open **Content Hub** > **Manage** (the **Connectors** page) and choose
+   **Upload** > **Upload Connector**.
+2. Choose `microsoft-teams-v2-4.0.4.tgz`. If a version of the connector is already on the box,
+   tick **Replace existing version** before the upload.
+
+   ![The upload answering: the connector added successfully, with its still-empty configuration form](../setup-connector-upload.png?height=500px)
+
+   It joins the **Manage** list as **Microsoft Teams v2**.
+
+   ![Microsoft Teams v2, version 4.0.4, in the Content Hub Manage list](../setup-connector-installed.png?height=500px)
+3. In **Orchestration** > **Playbooks**, **Import** `microsoft-teams-forms-1.0.0.json`. The
+   collection is named **Teams Forms Lab** -- the working name it shipped under; its three
+   playbooks are the ones this chapter runs.
+
+   ![The imported Teams Forms Lab collection and its three playbooks](../setup-forms-imported.png?height=500px)
+
+{{% notice note %}}
+The shelf's connector package does not carry the bot listener the connector's own card relay
+would run -- a compiled module the shelf does not ship, so its relay operation answers with a
+clear error instead. Nothing in this chapter needs it: the card relay is the standalone receiver,
+sender and listener in [`tools/teams-standalone-listener`](https://github.com/ftnt-dspille/fsr-noc-automation/tree/main/tools/teams-standalone-listener),
+and every Graph operation the chapter calls runs on the package. The connector's
+[GitHub repo](https://github.com/ftnt-dspille/microsoft-teams) also carries a newer **4.1.0**
+with chat and war-room operations on top; its extra sample playbooks need the delegated
+configuration from [section 3.2](#32-configure-the-connector).
+{{% /notice %}}
+
+### 3.2 Configure the connector
 
 On the box, open the **Microsoft Teams v2** connector from the **Connectors** page and click
 **Configure**; the form's two blocks map to the two apps from [section 2.1](#21-register-two-entra-apps-and-keep-them-separate):
@@ -201,11 +242,11 @@ On the box, open the **Microsoft Teams v2** connector from the **Connectors** pa
 | App ID / App Password | the bot app's |
 | Verify SSL | on |
 
-![The Microsoft Teams v2 connector configuration: the Graph block and the bot block filled, with the secret fields masked](setup-connector-config.png?height=500px)
+![The Microsoft Teams v2 connector configuration: the Graph block and the bot block filled, with the secret fields masked](../setup-connector-config.png?height=500px)
 
 Run **Health Check** and expect **Available**.
 
-![The connector's health check answering Available](setup-health-available.png?height=500px)
+![The connector's health check answering Available](../setup-health-available.png?height=500px)
 
 If you will run the 4.1.0 sample playbooks, set up a second, **delegated** configuration as well. Their
 post-as-user steps (a chat with its first message, channel cards, card edits) cannot run on the application
@@ -217,14 +258,14 @@ operation, because the code expires. The sample playbooks read the configuration
 `delegated_config` variable (default `Teams Delegated`); the [connector README](https://github.com/ftnt-dspille/microsoft-teams#setting-up-a-test-environment)
 lists the delegated permissions the app registration needs.
 
-### 3.2 Know the single-tenant token caveat
+### 3.3 Know the single-tenant token caveat
 
 The shipped connector once hard-coded the `botframework.com` token endpoint, which rejects
 single-tenant bot apps with **AADSTS700016**. The fix is a one-line patch so the connector uses
 the configuration's own tenant id. Check whether your connector version still carries the
 constant before you rely on the stock behavior.
 
-### 3.3 Wire every Manual Input step to the Teams channel
+### 3.4 Wire every Manual Input step to the Teams channel
 
 A Manual Input step's delivery wiring is the step's `external_channel_list` argument  --  a list
 of External Channel picklist IRIs, one per channel the prompt may travel through. The
@@ -248,7 +289,7 @@ where the Teams channel expects the target conversation's id, not an email addre
 bot-triggered run can leave the field empty; a schedule- or record-triggered one needs the id
 pasted there, or the card has nowhere to land.
 
-![The Manual Input step's Medium section with Collect input from External users selected: the Communication Modes chips (Slack, Email, Microsoft Teams) above the form-link delivery controls and the recipients field](setup-input-delivery.png?height=500px)
+![The Manual Input step's Medium section with Collect input from External users selected: the Communication Modes chips (Slack, Email, Microsoft Teams) above the form-link delivery controls and the recipients field](../setup-input-delivery.png?height=500px)
 
 The capture selects the option to reveal the section and saves nothing. The chapter's sample
 playbooks keep their prompts addressed to internal users and carry the channel list in the
@@ -272,7 +313,7 @@ send operation. What happens next is [section 4](#4-the-card-delivery-path).
 Two directions, two movers. FortiSOAR pauses a run at the prompt; something must carry the card
 out, and something must carry the click back.
 
-![The card-delivery path: the outbound chain from the paused prompt through the sender to the Teams card, and the inbound chain from the card click through the Azure Function and queue to the resume call](setup-delivery-path.png)
+![The card-delivery path: the outbound chain from the paused prompt through the sender to the Teams card, and the inbound chain from the card click through the Azure Function and queue to the resume call](../setup-delivery-path.png)
 
 ### 4.1 Outbound: prompt to card
 
@@ -282,7 +323,7 @@ sender:
 
 1. polls the manual-input queue on the box,
 2. selects the rows whose External Channel list contains the Microsoft Teams picklist value's
-   IRI (the same value [section 3.3](#33-wire-every-manual-input-step-to-the-teams-channel) wires into the steps),
+   IRI (the same value [section 3.4](#34-wire-every-manual-input-step-to-the-teams-channel) wires into the steps),
 3. renders the prompt's form schema as an Adaptive Card and posts it through the Bot Connector
    REST API to the target conversation  --  the default is a plain card in a configured channel
    conversation, with options to @mention a user, keep one thread per incident, or open a 1:1
@@ -357,13 +398,21 @@ contract, the resume shape and the card lifecycle). The names that matter:
 
 ## 5. The demo playbooks
 
-The connector ships a sample collection alongside its operations: the three form playbooks this
-chapter walks through (`NOC Change and Outage`, `SOC Containment and Handoff`, `Teams Ask One Question`)
-plus the operational ones (war-room and paging helpers). The chapter runs that collection against a
-demo team  --  the collection carried the working name `Teams Forms Lab` before its release rename,
-so a box that hosted the development builds still shows both names. A reproducer runs the sample
-collection itself: install it with the connector, seed a team, and wire the form playbooks'
-channels per [section 3.3](#33-wire-every-manual-input-step-to-the-teams-channel).
+The collection you imported in [section 3.1](#31-download-and-install-the-connector-and-the-form-playbooks)
+is the demo content: it is named **Teams Forms Lab** -- the working name the release carried --
+and it holds the three form playbooks this chapter walks through (`NOC Change and Outage`,
+`SOC Containment and Handoff`, `Teams Ask One Question`). The chapter runs that collection against
+a demo team. A box that hosted the development builds shows the same collection under the same
+name, so there is nothing to reconcile.
+
+The connector's [4.1.0 package](https://github.com/ftnt-dspille/microsoft-teams) ships five more
+sample playbooks on top (war-room and paging helpers: Open Teams Chat for Alert, Incident War Room,
+Update War Room Card, Close War Room, Page On-Call); they are optional for this chapter and, being
+post-as-user steps, need the delegated configuration from [section 3.2](#32-configure-the-connector).
+
+A reproducer runs the collection itself: install it per [section 3.1](#31-download-and-install-the-connector-and-the-form-playbooks),
+seed a team, and wire the form playbooks' channels per
+[section 3.4](#34-wire-every-manual-input-step-to-the-teams-channel).
 
 ## 6. You are done when
 
@@ -378,7 +427,7 @@ Nothing arrives? Work the table below from the top.
 
 | Symptom | Cause | Fix |
 |---|---|---|
-| Health check fails with **AADSTS700016** | the single-tenant token hard-code ([section 3.2](#32-know-the-single-tenant-token-caveat)) | patch the token endpoint to the configuration's tenant |
+| Health check fails with **AADSTS700016** | the single-tenant token hard-code ([section 3.3](#33-know-the-single-tenant-token-caveat)) | patch the token endpoint to the configuration's tenant |
 | The custom-app upload page stays disabled | the org policy has not propagated yet | wait out the new-tenant delay, recheck **Setup policies** |
 | Cards never arrive; the pending input's channel list shows `CHANNEL_IRI` | the step was never wired to a real channel | put the Microsoft Teams picklist value's IRI in every prompt and approval step's `external_channel_list`  --  the step's Medium section shows the same list as its Communication Modes chips |
 | Cards never arrive; the channel list is right | the app is not installed for the clicking user personally | install the app personally ([section 2.4](#24-build-upload-and-install-the-app-package)) |
