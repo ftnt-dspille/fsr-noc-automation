@@ -191,17 +191,25 @@ On the **Hosts** page, **Create** offers both object types - **Host** and **Host
 
 ![The Hosts page's Create menu with the Host group type](20-hosts-create-menu.png?height=300px)
 
-Choosing **Host group** opens the group's form: a name and its members. Create the group empty; the playbook fills it with the addresses it blocks:
+Choosing **Host group** opens the group's form: a name and its members. The portal refuses to save a group without a member (**Value is required** under **Members**), so seed the group with one address - the playbook keeps the group's existing members and adds the blocked indicators to this same group later. Any address works; the workshop's scratch address `WORKSHOP-SCRATCH-HOST` (section 3) is a good pick. Search for it in the **Members** picker and select it:
 
-![The New host group form on the FortiSASE Hosts page](21-host-group-form.png?height=500px)
+![The Members picker on the New host group form, searched for the scratch address](21-member-picker.png?height=500px)
 
-The policy side is the policy editor (**Security > Traffic > Policies**, then **Create**): name the policy, pick the blocklist group under **Destination**, and set **Action** to **Deny**. Leave **Status** on **Disable** until the playbook is running - a disabled policy blocks nothing.
+The filled form holds the group's name and its one seed member. **OK** saves it:
 
-![The policy editor with the blocklist group as Destination and Action set to Deny](22-deny-policy-editor.png?height=500px)
+![The New host group form, filled with the name and one member](22-host-group-form.png?height=500px)
+
+The policy side is the policy editor (**Security > Traffic > Policies**, then **Create**). Under **Destination**, select **Specify** to open the picker, search for the blocklist group, and select it. The picker's search runs when you press **Enter**:
+
+![The Destination picker with the blocklist group as the search result](23-destination-picker.png?height=500px)
+
+Then fill the rest of the form: the policy's name `SOAR-Blocklist-Deny`, **Services** set to **ALL** (the editor requires a pick here, and **ALL** covers every service), **Action** set to **Deny**, and **Status** left on **Disable** until the playbook is running - a disabled policy blocks nothing:
+
+![The New policy form, filled: the blocklist group as Destination, Services ALL, Action Deny, Status Disable](24-deny-policy-editor.png?height=500px)
 
 In the policy list, the finished setup reads: action **Deny**, destination `SOAR-Blocklist`, status **Disabled**:
 
-![The blocklist policy in the list: Deny action, the blocklist group as its destination, disabled](23-blocklist-policy.png?height=300px)
+![The blocklist policy in the list: Deny action, the blocklist group as its destination, disabled](25-blocklist-policy.png?height=300px)
 
 1. Open an alert that has linked indicators.
 2. Select **Execute** > **Block Indicators on FortiSASE**.
