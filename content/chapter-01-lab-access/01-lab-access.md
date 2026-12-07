@@ -25,7 +25,7 @@ tags: ["hands-on"]
    | **Key**        | **Value**         |
    |----------------|-------------------|
    | **Username**   | `csadmin`         |
-   | **Password**   | `$3curityFabric`  |
+   | **Password**   | `<csadmin-password>Fabric`  |
    
    ![img.png](images/login_2_fsr.png?height=500px)
 

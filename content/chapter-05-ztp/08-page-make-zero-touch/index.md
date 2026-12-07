@@ -44,7 +44,7 @@ Let's now imagine that we have a new branch office **Branch2** that we need to o
     - **FortiGate IP**: ```192.168.0.2```
     - **FortiManager**: ```192.168.0.3```
     - **Username**: ```admin```
-    - **Password**: ```$3curityFabric```
+    - **Password**: ```<csadmin-password>Fabric```
 4. Click **Execute**
 
 {{% notice note %}}

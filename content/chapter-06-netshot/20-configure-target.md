@@ -14,8 +14,8 @@ weight: 20
    ![img.png](Images/edit_record.png)
 4. Update the following fields
     - **Name**: `Branch1`
-    - **IP**: `10.100.88.8`
-    - **Device Password**: `$3curityFabric`
+    - **IP**: `192.0.2.8`
+    - **Device Password**: `<csadmin-password>Fabric`
       ![img_1.png](Images/img_1.png)
 5. Click **Save** at the bottom left
 
