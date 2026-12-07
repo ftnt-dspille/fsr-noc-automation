@@ -18,7 +18,7 @@ Do not Authorize Branch1 during this process. We will do that later.
 2. Navigate to **Security Fabric > Fabric Connectors**.
 3. Click **Central Management**
     - Click **Enabled**
-    - Type `10.100.88.10` in the **IP Address** field.
+    - Type `192.0.2.10` in the **IP Address** field.
     - Click OK
 4. Click **Accept** so that the Fortigate trusts the Fortimanager Serial
 5. Click OK 

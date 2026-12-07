@@ -140,7 +140,7 @@ The order priority is used to determine the order in which the scripts are execu
             edit "{{devmeta.admin_user_name}}"
                 set accprofile "super_admin"
                 set vdom "root"
-                set password fortinet4A!!
+                set password <password>4A!!
             next
         end
         config system interface

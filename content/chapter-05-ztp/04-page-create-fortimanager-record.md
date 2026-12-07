@@ -19,7 +19,7 @@ We will begin configuring FortiSOAR to connect to FortiManager, which allows us 
    ![Add FortiManager Record](images/managers_module.png?height=500px)
 2. Enter the following information:
     - **Manager Name**: ```FortiManager```
-    - **Manager IP**: ```10.100.88.10```
+    - **Manager IP**: ```192.0.2.10```
     - **Admin RPC Username**: ```fortisoar```
     - **Admin RPC Password**: ```fortinet```
    

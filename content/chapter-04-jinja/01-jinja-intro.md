@@ -503,12 +503,12 @@ JSON arrays are perfect for lists of similar items like DNS servers, VLANs, or f
     {
       "username": "admin",
       "profile": "super_admin",
-      "password": "FortiGate123!"
+      "password": "<admin-password>"
     },
     {
       "username": "monitor",
       "profile": "read_only",
-      "password": "Monitor456!"
+      "password": "<monitor-password>"
     }
   ]
 }
@@ -536,11 +536,11 @@ end
 
 config system admin
     edit "admin"
-        set password "FortiGate123!"
+        set password "<admin-password>"
         set accprofile "super_admin"
     next
     edit "monitor"
-        set password "Monitor456!"
+        set password "<monitor-password>"
         set accprofile "read_only"
     next
 end
