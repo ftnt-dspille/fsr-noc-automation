@@ -6,3 +6,7 @@ __pycache__/
 *.pyc
 .venv/
 
+
+# local docubot capture config (not part of the site)
+docubot/
+.docubot/
