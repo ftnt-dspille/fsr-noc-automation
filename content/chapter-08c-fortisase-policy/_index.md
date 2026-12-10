@@ -293,39 +293,56 @@ It changes nothing on FortiSASE.
 
 ## 8. Put it on autopilot: the IOC Auto-Block use case
 
-Sections 3-7 are buttons an analyst presses. The **IOC Auto-Block** collection wires the same FortiSASE blocking into a hands-off pipeline that also blocks on the **FortiGate** and asks a SOC admin to approve. It is the FortiSASE blocking of this chapter plus three things: reputation-driven **automation**, a second enforcement point (a FortiGate **STIX/TAXII** feed), and an emailed **Approve / Deny** step.
+Sections 3-7 are buttons an analyst presses. The **IOC Auto-Block** collection wires FortiSASE blocking into a hands-off pipeline that also blocks on the **FortiGate** and asks a SOC admin to approve. On top of the FortiSASE blocking from this chapter it adds three things: reputation-driven **automation**, a second enforcement point (a FortiGate **STIX/TAXII** feed), and an emailed **Approve / Deny** step.
 
-Import it the same way as the collection above. It holds three playbooks:
+<!-- DIAGRAM: flow -->
+
+Import it the same way as the collection above. It holds four playbooks:
 
 | Playbook | How it fires | What it does |
 |---|---|---|
-| **Reputation, Block, Approve** | **Automatic** — on creation of an `IOC-POC%` alert | FortiGuard + VirusTotal reputation → if critical, block on the FortiGate feed (2 h) **and** add to the FortiSASE `SOAR-Blocklist` group → email the SOC admins an Approve/Deny link |
-| **Generate Test Alert** | Manual button **Generate IOC Test Alert** | One click — no form — raises a realistic FortiGate IPS alert with a known-bad IP to drive the flow |
-| **Unblock IP** | Manual button **Unblock IOC** on an alert | Removes the IP from the FortiGate feed and the FortiSASE group |
+| **Reputation, Block, Approve** | **Automatic**, on creation of an `IOC-POC%` alert | FortiGuard and VirusTotal reputation. If critical, blocks on the FortiGate feed for 2 hours, mirrors the block to FortiSASE, and emails the SOC admins an Approve/Deny link |
+| **Generate Test Alert** | Manual button **Generate IOC Test Alert** | Opens a form with a **Scenario** dropdown and raises a realistic FortiGate IPS alert with a known-bad IP to drive the flow |
+| **Unblock IP** | Manual button **Unblock IOC** on an alert | Expires the FortiGate feed record and removes the IP's block from FortiSASE |
+| **Sync FortiSASE** | Called by the block, deny and unblock steps; a 5-minute schedule; manual button **Sync FortiSASE Blocklist** | Makes the **SOAR-Blocklist** group mirror the feed: adds a host for each live block and removes hosts whose block has ended |
 
 {{% notice note %}}
-This playbook reuses **Block Indicators on FortiSASE** and **Remove Address from FortiSASE Group** from sections 4 and 6, so the one-time FortiSASE setup there (the `SOAR-Blocklist` group on a Deny policy) is its prerequisite. The FortiGate side is a native FortiSOAR TAXII collection the FortiGate pulls as an external resource on a deny policy.
+The FortiSASE side needs the one-time setup from section 4: the `SOAR-Blocklist` group on a Deny outbound policy. The IOC Auto-Block playbooks do not create that policy. The FortiGate side is a native FortiSOAR TAXII collection that the FortiGate pulls as an external resource on a deny policy.
 {{% /notice %}}
 
 ### Run it
 
-1. **Alerts** > **Execute** > **Generate IOC Test Alert**. It runs on one click and creates an `IOC-POC …` alert with a known-bad IP.
-2. The **Reputation, Block, Approve** playbook starts on its own. It scores the IP, and when it is critical it blocks on both enforcement points for two hours and emails the SOC admins. The alert's **Comments** record every step — one view shows the whole lifecycle:
+1. **Alerts** > **Execute** > **Generate IOC Test Alert**. The form opens with a **Scenario** dropdown. Leave it on **Random**, or pick **SSH**, **RDP**, **Web** or **Scan** for a specific kind of attack. Select **Execute** and the playbook creates an `IOC-POC …` alert.
 
-   ![The alert's comment timeline: critical verdict, FortiGate feed + FortiSASE block, the deny, and the manual unblock](26-ioc-alert-timeline.png?height=600px)
+   ![The Generate IOC Test Alert form with the Scenario dropdown](28-ioc-generate-form.png?height=400px)
 
-   Read the comments top to bottom: the FortiSASE add (`added 1 indicator(s) to the SOAR-Blocklist blocklist group`), the critical verdict and FortiGate feed block (`FortiGuard 100, VirusTotal 11 … Added to the FortiGate block feed for 2 hours`), and then the decision outcome (**SOC admin DENIED** / unblocked).
+   Choose **Specify** to show the **Attacker IP** field, and type the IP to use. Leave the field blank and the playbook picks a fresh Tor-exit IP.
 
-3. **Decide from the email.** The SOC admins get an **Approve / Deny** link that opens a FortiSOAR form with no login. **Approve** extends the block to 30 days on both the FortiGate feed and FortiSASE; **Deny** removes it from both at once. A duplicate alert never shortens an approved block, and a deny on a duplicate never undoes an approval.
+   ![The form with Specify chosen, showing the Attacker IP field](29-ioc-generate-specify.png?height=400px)
+
+2. The **Reputation, Block, Approve** playbook starts on its own. It scores the IP, and when the IP is critical it blocks on both enforcement points for two hours and emails the SOC admins. The playbook steps are on its canvas:
+
+   ![The Reputation, Block, Approve playbook canvas](32-ioc-reputation-canvas.png?height=500px)
+
+   The alert's **Comments** record every step, so one view shows the whole lifecycle:
+
+   ![The alert's comment timeline for an approved block: critical verdict, FortiGate feed block, then SOC admin APPROVED](26-ioc-alert-timeline.png?height=600px)
+
+   Read the comments top to bottom. The first comment is the critical verdict with its FortiGuard and VirusTotal scores and the note **Added to the FortiGate block feed for 2 hours. Waiting for SOC admin approval.** The last comment is the decision: **SOC admin APPROVED.** or **SOC admin DENIED.**
+
+   ![The alert's comment timeline for a denied block: critical verdict, FortiGate feed block, then SOC admin DENIED](30-ioc-alert-timeline-deny.png?height=600px)
+
+3. **Decide from the email.** The SOC admins get an **Approve / Deny** link. It opens a FortiSOAR form with no login, and the form takes an optional reason. **Approve** extends the block to 30 days on the FortiGate feed, and the FortiSASE host stays for as long as the block is live. **Deny** removes the block from both enforcement points at once. A duplicate alert never shortens an approved block, and a deny on a duplicate never undoes an approval.
 
 ### Unblock early
 
-To lift a block before it lapses, open the alert and select **Execute** > **Unblock IOC**. It expires the FortiGate feed record and strips the `SOAR-BLK-<ip>-<date>` host from the FortiSASE group — the same removal section 6 does by hand, driven from the alert:
+To lift a block before it lapses, open the alert and select **Execute** > **Unblock IOC**. It expires the FortiGate feed record, and the sync removes the IP's `SOAR-BLK-<ip>-<date>` host from the FortiSASE group. The FortiGate drops the block on its next feed refresh, about one minute later.
 
 ![The Unblock IOC action on the alert's Execute menu](27-ioc-unblock-execute.png?height=600px)
 
+<!-- DIAGRAM: lifecycle -->
 {{% notice tip %}}
-Blocks are time-bound (the FortiGate feed record carries a `validUntil`; the FortiSASE host is named `SOAR-BLK-<ip>-<date>`), so an unanswered block lapses on its own.
+Blocks are time-bound on both enforcement points. The FortiGate feed record carries a `validUntil`, and the FortiSASE host is named `SOAR-BLK-<ip>-<date>`. The sync runs every 5 minutes, so an unanswered block also lapses from FortiSASE on its own, not only from the FortiGate.
 {{% /notice %}}
 
 The collection is also published on **soarshelf** as *IOC Auto-Block (FortiGate TAXII + FortiSASE)*.
