@@ -295,7 +295,7 @@ It changes nothing on FortiSASE.
 
 Sections 3-7 are buttons an analyst presses. The **IOC Auto-Block** collection wires FortiSASE blocking into a hands-off pipeline that also blocks on the **FortiGate** and asks a SOC admin to approve. On top of the FortiSASE blocking from this chapter it adds three things: reputation-driven **automation**, a second enforcement point (a FortiGate **STIX/TAXII** feed), and an emailed **Approve / Deny** step.
 
-<!-- DIAGRAM: flow -->
+![How IOC Auto-Block decides, blocks on both enforcement points and handles the SOC decision](ioc-autoblock-flow.png?width=900px)
 
 Import it the same way as the collection above. It holds four playbooks:
 
@@ -340,7 +340,7 @@ To lift a block before it lapses, open the alert and select **Execute** > **Unbl
 
 ![The Unblock IOC action on the alert's Execute menu](27-ioc-unblock-execute.png?height=600px)
 
-<!-- DIAGRAM: lifecycle -->
+![The life of a block: two hours pending, thirty days approved, or removed](ioc-autoblock-lifecycle.png?width=900px)
 {{% notice tip %}}
 Blocks are time-bound on both enforcement points. The FortiGate feed record carries a `validUntil`, and the FortiSASE host is named `SOAR-BLK-<ip>-<date>`. The sync runs every 5 minutes, so an unanswered block also lapses from FortiSASE on its own, not only from the FortiGate.
 {{% /notice %}}
