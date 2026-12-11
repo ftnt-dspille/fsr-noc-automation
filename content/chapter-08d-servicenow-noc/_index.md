@@ -76,7 +76,13 @@ Import these items from the **ServiceNow for NOC teams** collection on [soarshel
 
 ![The NOC Demo - Setup and Reset collection with its playbooks](10-setup-collection.png?height=500px)
 
-Imported playbooks arrive inactive. Activate every playbook in these collections.
+Imported playbooks arrive inactive. Activate every playbook in these collections except **Button: Create policy from Request v2**, which stays inactive.
+
+The policy chain that runs is **Handle new Policy Requests**, which calls **Button: Create policy from Request**. Its canvas and the create-policy canvas:
+
+![The Handle new Policy Requests playbook canvas, which calls the create-policy subroutine for each request](16-handle-canvas.png?height=500px)
+
+![The Button: Create policy from Request canvas, the active policy builder that the chain calls](17-create-policy-canvas.png?height=500px)
 
 Then link Policy Requests to Assets once: add a many-to-many relationship field **Assets** (`assets`) to the **Policy Requests** module and publish the module. The pull fills it, so each Policy Request shows the firewall it changes under its related records.
 
@@ -128,7 +134,11 @@ The change window guard allows a change only when an approved, active change in 
 
    ![The Execute menu listing NOC Demo - 00 Setup, 10 Reset and 20 Verify](12-execute-menu.png?height=500px)
 
+   ![The Executed Playbook Logs run graph for NOC Demo - 00 Setup, finished](03-setup-run-graph.png?height=500px)
+
 3. Run **NOC Demo - 20 Verify**. It checks FortiManager, the FortiGate, the package, the policies and the feed file, and changes nothing.
+
+   ![The summary output of NOC Demo - 00 Setup, with the feed, the package and the policy checks](10-setup-summary-output.png?height=500px)
 
 **You are done when** **20 Verify** reports **READY**. On the FortiGate, `diagnose sys external-address-resource list` shows `snow-feed-quarantine`, and `show firewall policy` lists `snow-feed-quarantine-block`.
 
@@ -201,16 +211,30 @@ Optional: schedule **Sync All Threat Feeds** too. For a live demo, run it by han
 
 1. In ServiceNow, open the success change. Show that it is a standard change from the firewall rule template, inside its window, with the sources, destinations and port. Approve it. Say: "this is the only thing the change manager does."
 2. In FortiSOAR, run the pull with **Run now** on **NOC firewall rule pull (every 5 min)**. Say: "on a normal day the schedule picks it up within 5 minutes." Walk the run: find approved changes, then the bridge per change: the asset, the change window guard, the Policy Request.
+
+   ![The NOC - Firewall rule pull canvas, which finds approved changes and calls the bridge for each](11-pull-canvas.png?height=500px)
+
+   ![The > NOC firewall rule bridge canvas, which reads the change's firewall fields and creates the Policy Request](12-bridge-canvas.png?height=500px)
+
+   ![The Executed Playbook Logs run graph for the firewall rule pull, finished](14-pull-run-graph.png?height=500px)
 3. If **"Ask the user to pick which object they want"** appears, answer **Done** with the existing name. Say: "the address already exists, so it reuses it instead of creating a duplicate."
 4. Open the new record in **Policy Requests**. Its comments list every address, group, service and the policy the automation created, and **Assets** links the FortiGate from the change's configuration item.
 
    ![The Policy Request for the change with the pull's comments and its Assets link](24-success-policy-request.png?height=500px)
+
+   ![The Policy Requests list with the new request among the others](37-request-list.png?height=500px)
 
 5. Answer **"Show Policy Created"** with **Push to Firewall**. Say: "this is the human gate before anything reaches a device."
 
    ![The Show Policy Created window with the Push to Firewall and Hold for review buttons](25-success-decision-window.png?height=500px)
 
 6. Show the install run: retrieve the device, install the package with task tracking, then check the FortiGate through the FortiManager proxy. In FortiManager, the new policy sits below the feed deny and above the last allow.
+
+   ![The Executed Playbook Logs run graph for the install subroutine, finished](31-install-run-graph.png?height=500px)
+
+   ![The retrieve device output of the install run](32-retrieve-device-output.png?height=500px)
+
+   ![The device check output of the install run, confirming the FortiGate has the policy](34-device-check-output.png?height=500px)
 7. Back in ServiceNow, open the change again.
 
 **You are done when** the change is **Closed** with close code **successful** and the FortiSOAR evidence work note.
