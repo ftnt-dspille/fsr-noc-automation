@@ -314,6 +314,48 @@ It holds four playbooks:
 The FortiSASE side needs the one-time setup from section 4: the `SOAR-Blocklist` group on a Deny outbound policy. The IOC Auto-Block playbooks do not create that policy. The FortiGate side is a native FortiSOAR TAXII collection that the FortiGate pulls as an external resource on a deny policy.
 {{% /notice %}}
 
+### Connect the FortiGate
+
+The FortiGate blocks what a FortiSOAR dataset serves over TAXII. Do this once:
+
+1. In FortiSOAR, turn on the TAXII server (**Settings** > **TAXII Server**).
+2. Create a dataset on **Threat Intel Feeds** named `SOAR Auto-Block (IP)` with three filters: **Source** equals `SOAR Auto-Block`, **Type of Feed** equals `IP Address`, and **Valid Until** after now. Only live blocks match, so a denied, unblocked or expired block drops off the FortiGate on its next pull. Note the dataset's UUID.
+3. Create an API key for the FortiGate (**Settings** > **Security Management** > **API Keys**).
+4. On the FortiGate, add the feed and a deny policy that uses it:
+
+   ```text
+   config system external-resource
+       edit "SOAR-AutoBlock-IP"
+           set type address
+           set resource "stix://fortisoar.example.com/api/taxii/1/collections/<dataset-uuid>/objects?stix=2.1&limit=5000"
+           set username "X-API-KEY-<api-key-name>"
+           set password <api-key>
+           set refresh-rate 1
+       next
+   end
+   config firewall policy
+       edit 0
+           set name "SOAR-AutoBlock-IP-block"
+           set srcintf "port1"
+           set dstintf "any"
+           set srcaddr "all"
+           set dstaddr "SOAR-AutoBlock-IP"
+           set action deny
+           set schedule "always"
+           set service "ALL"
+           set logtraffic all
+       next
+   end
+   ```
+
+   Use your own source interface, and place the policy above the policies that allow the traffic.
+
+{{% notice warning %}}
+Keep `&limit=5000` in the URL. The TAXII server returns 30 indicators per page by default, and the FortiGate cannot follow the next page: with 31 or more blocks its update fails and it keeps its old list. With the limit the whole list comes in one response; 2,000 blocks pull in about 10 seconds.
+{{% /notice %}}
+
+**You are done when** `execute update-external-resource SOAR-AutoBlock-IP` followed by **Security Fabric** > **External Connectors** shows the feed with its current blocks. An empty list is correct until the first block.
+
 ### Which alerts it covers
 
 **Reputation, Block, Approve** starts on new alerts whose name begins with `IOC-POC`, the test alerts below. To cover your own alerts, change the trigger filter on its **On Alert Created** step.
