@@ -379,7 +379,7 @@ This approach makes templates more readable and data more organized.
 {
   "device_name": "FW-BRANCH-01",
   "interfaces": {
-    "lan": {
+    "inside": {
       "name": "port1",
       "ip": "192.168.1.1",
       "netmask": "255.255.255.0",
@@ -434,10 +434,10 @@ end
 # Configuration for {{ device_name }}
 
 config system interface
-    edit "{{ interfaces.lan.name }}"
-        set ip {{ interfaces.lan.ip }} {{ interfaces.lan.netmask }}
-        set description "{{ interfaces.lan.description }}"
-        set allowaccess {{ interfaces.lan.allowaccess }}
+    edit "{{ interfaces.inside.name }}"
+        set ip {{ interfaces.inside.ip }} {{ interfaces.inside.netmask }}
+        set description "{{ interfaces.inside.description }}"
+        set allowaccess {{ interfaces.inside.allowaccess }}
     next
     edit "{{ interfaces.wan.name }}"
         set ip {{ interfaces.wan.ip }} {{ interfaces.wan.netmask }}

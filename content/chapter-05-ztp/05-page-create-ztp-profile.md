@@ -51,7 +51,7 @@ Keep in mind, we set the ZTP profile mode to **Manual**. We will change this lat
          
     ```json
     {
-      "contact_email": "socuser1@financial.local",
+      "contact_email": "socuser1@example.com",
       "admin_user_name": "se_admin",
       "admin_timeout": "120",
       "loopback0_ip": "" 
