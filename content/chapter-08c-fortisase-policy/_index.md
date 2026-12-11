@@ -297,7 +297,11 @@ Sections 3-7 are buttons an analyst presses. The **IOC Auto-Block** collection w
 
 ![How IOC Auto-Block decides, blocks on both enforcement points and handles the SOC decision](ioc-autoblock-flow.png?width=900px)
 
-Import it the same way as the collection above. It holds four playbooks:
+Download the collection and import it the same way as the collection above:
+
+{{% resources style="blue" title="Download me" pattern="ioc-auto-block.json" /%}}
+
+It holds four playbooks:
 
 | Playbook | How it fires | What it does |
 |---|---|---|
@@ -310,6 +314,31 @@ Import it the same way as the collection above. It holds four playbooks:
 The FortiSASE side needs the one-time setup from section 4: the `SOAR-Blocklist` group on a Deny outbound policy. The IOC Auto-Block playbooks do not create that policy. The FortiGate side is a native FortiSOAR TAXII collection that the FortiGate pulls as an external resource on a deny policy.
 {{% /notice %}}
 
+### Which alerts it covers
+
+**Reputation, Block, Approve** starts on new alerts whose name begins with `IOC-POC`, the test alerts below. To cover your own alerts, change the trigger filter on its **On Alert Created** step.
+
+It checks the first **public** IP of the alert: the source IP, else the destination IP. An outbound alert from an internal host (`192.168.x.x` to an outside server) checks the outside server. An alert with no public IP, such as a disk or CPU warning, stops before any lookup and is left unchanged.
+
+### Settings
+
+The values the playbook decides with are collection settings. Edit them on the **Playbook Control Panel** dashboard widget, or in the **Configuration** step of **Reputation, Block, Approve**:
+
+| Setting | Default | What it does |
+|---|---|---|
+| **FortiGuard critical score** | `80` | An IP at or above this FortiGuard risk score is blocked |
+| **VirusTotal critical detections** | `10` | An IP flagged malicious by at least this many VirusTotal engines is blocked |
+| **Block before approval** | 2 hours | How long a critical IP stays blocked while the SOC decides |
+| **Block after approval** | 30 days | How long an approved block lasts |
+| **SOC admins** | `soc@example.com` | Who gets the Approve / Deny email. Change it before the first run |
+| **FortiSASE blocklist group** | `SOAR-Blocklist` | The host group on the FortiSASE deny policy |
+
+The email's links use FortiSOAR's own address, the `Server_fqhn` global variable, so they work on any FortiSOAR or FortiSOC.
+
+{{% notice note %}}
+If FortiSOAR cannot reach FortiSASE, the FortiSASE steps fail and the playbook carries on: the FortiGate block, the email and the approve, deny and unblock handling still run, and the run ends **Finished with error** on the FortiSASE step. The sync changes nothing on FortiSASE until it answers again, then catches up.
+{{% /notice %}}
+
 ### Run it
 
 1. **Alerts** > **Execute** > **Generate IOC Test Alert**. The form opens with a **Scenario** dropdown. Leave it on **Random**, or pick **SSH**, **RDP**, **Web** or **Scan** for a specific kind of attack. Select **Execute** and the playbook creates an `IOC-POC …` alert.
@@ -320,7 +349,7 @@ The FortiSASE side needs the one-time setup from section 4: the `SOAR-Blocklist`
 
    ![The form with Specify chosen, showing the Attacker IP field](29-ioc-generate-specify.png?height=400px)
 
-2. The **Reputation, Block, Approve** playbook starts on its own. It scores the IP, and when the IP is critical it blocks on both enforcement points for two hours and emails the SOC admins. The playbook steps are on its canvas:
+2. The **Reputation, Block, Approve** playbook starts on its own. It scores the IP, and when the IP is critical it blocks on both enforcement points (for two hours, by default) and emails the SOC admins. The playbook steps are on its canvas:
 
    ![The Reputation, Block, Approve playbook canvas](32-ioc-reputation-canvas.png?height=500px)
 
