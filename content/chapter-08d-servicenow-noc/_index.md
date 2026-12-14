@@ -68,6 +68,8 @@ FortiManager installs use `track_task: true` on the connector's execute operatio
 
 Import these items from the **ServiceNow for NOC teams** collection on [soarshelf](https://soarshelf.cse-fortisoar.com/), in this order. Download each, then import it in **Orchestration** > **Playbooks** > **Import**:
 
+![The Import dialog for playbook collections, waiting for a file](06-import-collections-dialog.png?height=500px)
+
 1. **Policy request automation**: builds and installs the FortiManager policy. It replaces the package you imported in the Policy Request lab, with the install fixes.
 2. **ServiceNow NOC device down, change window guard and standard change**: holds **NOC - Change window guard**, which the pull calls.
 3. **ServiceNow firewall rule change to a FortiManager policy**: **NOC - Firewall rule pull**, **> NOC firewall rule bridge** and **NOC - Firewall rule result**.
@@ -84,11 +86,33 @@ The policy chain that runs is **Handle new Policy Requests**, which calls **Butt
 
 ![The Button: Create policy from Request canvas, the active policy builder that the chain calls](17-create-policy-canvas.png?height=500px)
 
-Then link Policy Requests to Assets once: add a many-to-many relationship field **Assets** (`assets`) to the **Policy Requests** module and publish the module. The pull fills it, so each Policy Request shows the firewall it changes under its related records.
+{{% expand "The create-policy subroutines and the inactive v2 builder" %}}
+**Button: Create policy from Request** calls one subroutine per FortiManager object. Each looks the object up first and creates it only when it is missing.
+
+![The > get or create address object canvas](19-sub-address-object-canvas.png?height=500px)
+
+![The > get or create address group canvas](20-sub-address-group-canvas.png?height=500px)
+
+![The > get or create service canvas](21-sub-service-canvas.png?height=500px)
+
+![The > create adom package policy canvas](22-sub-policy-canvas.png?height=500px)
+
+![The > move adom package policy canvas, which places the new policy in the package](23-sub-placement-canvas.png?height=500px)
+
+![The > fmg install package and gate canvas, with the Show Policy Created decision before the install](24-sub-install-gate-canvas.png?height=500px)
+
+**Button: Create policy from Request v2** stays inactive. Its canvas, for reference:
+
+![The Button: Create policy from Request v2 canvas, which stays inactive](18-create-policy-v2-canvas.png?height=500px)
+{{% /expand %}}
+
+Then link Policy Requests to Assets once: add a many-to-many relationship field **Assets** (`assets`) to the **Policy Requests** module and publish the module. Then add an **Assets** tab to the Policy Request detail view (**Edit Template**, a **Tabs** widget with a relationship tab that includes **Assets**) and save the view. The pull fills the field, so each Policy Request shows the firewall it changes on its **Assets** tab.
 
 Last, create the schedule: in **Automation** > **Schedules**, add **NOC firewall rule pull (every 5 min)** for **NOC - Firewall rule pull**, every 5 minutes, with **Exit if running**.
 
-**You are done when** **NOC - Firewall rule result** shows its trigger on **Policy Requests** update, the Policy Requests module has the **Assets** field, and the schedule is enabled.
+![The Schedules list filtered to NOC firewall rule pull (every 5 min), active, with its Trigger Schedule Now button](13-schedule-run-now.png?height=500px)
+
+**You are done when** **NOC - Firewall rule result** shows its trigger on **Policy Requests** update, the Policy Request detail view has the **Assets** tab, and the schedule is enabled.
 
 ## 3. Set up ServiceNow
 
@@ -111,6 +135,8 @@ The bridge reads the firewall rule from custom fields on the change request. Add
 Then:
 
 1. Create a standard change template named **Firewall rule request (standard)** that fills `u_fw_adom`, `u_fw_package`, `u_fw_fortimanager`, the interfaces, `u_fw_action` and `u_fw_logtraffic`, so a requester only enters the addresses and ports.
+
+   ![A change created from the Firewall rule request (standard) template, on FortiGate-Edge-01](13-standard-change-template.png?height=500px)
 2. Add the FortiGate to the CMDB as a CI in the `cmdb_ci_netgear` class (or `cmdb_ci_appliance`), for example **FortiGate-Edge-01**. The change window guard looks the CI up by name.
 3. On the `cmdb_ci_server` table, add a true/false field `u_quarantine`. Give two server CIs an `ip_address` and set `u_quarantine` to true.
 
@@ -134,7 +160,25 @@ The change window guard allows a change only when an approved, active change in 
 
    ![The Execute menu listing NOC Demo - 00 Setup, 10 Reset and 20 Verify](12-execute-menu.png?height=500px)
 
+   ![The Alerts list Execute menu with NOC Demo - 00 Setup selected](01-setup-execute-menu.png?height=500px)
+
+   ![The Triggered action notice after NOC Demo - 00 Setup starts](02-setup-triggered.png?height=500px)
+
    ![The Executed Playbook Logs run graph for NOC Demo - 00 Setup, finished](03-setup-run-graph.png?height=500px)
+
+   {{% expand "What 00 Setup did, step by step" %}}
+![The settings step output: the connector configurations, ADOM, package and device the run uses](04-setup-settings-output.png?height=500px)
+
+![The package assignment step output: demo_snow_policy assigned to the FortiGate](05-setup-assign-package-output.png?height=500px)
+
+![The build status step output: the feed file, the external resource and the deny policy](06-setup-build-status-output.png?height=500px)
+
+![The FortiGate check step output, read through the FortiManager proxy](07-setup-fortigate-check-output.png?height=500px)
+
+![The feed sync step output: the quarantine feed written to FortiManager](08-setup-feed-sync-output.png?height=500px)
+
+![The seed changes step output: the demo changes created in ServiceNow, waiting for approval](09-setup-seed-changes-output.png?height=500px)
+   {{% /expand %}}
 
 3. Run **NOC Demo - 20 Verify**. It checks FortiManager, the FortiGate, the package, the policies and the feed file, and changes nothing.
 
@@ -203,6 +247,8 @@ Optional: schedule **Sync All Threat Feeds** too. For a live demo, run it by han
 
    ![Executed Playbook Logs showing Sync All Threat Feeds finished](39-feed-sync-run.png?height=500px)
 
+   ![The Sync Each Feed step output with the snow-feed-quarantine addresses written](41-feed-sync-output.png?height=500px)
+
 3. In FortiManager, show the feed file `snow-feed-quarantine.txt` with the new address, and the FortiGate deny policy that uses it. Say: "no policy change and no install; the FortiGate just refreshes the list."
 
 **You are done when** the new address is in the feed file. On the FortiGate, `diagnose sys external-address-resource list` shows it as valid.
@@ -217,22 +263,45 @@ Optional: schedule **Sync All Threat Feeds** too. For a live demo, run it by han
    ![The > NOC firewall rule bridge canvas, which reads the change's firewall fields and creates the Policy Request](12-bridge-canvas.png?height=500px)
 
    ![The Executed Playbook Logs run graph for the firewall rule pull, finished](14-pull-run-graph.png?height=500px)
+
+   The bridge found or created the Asset for the change's configuration item and linked the new Policy Request to it:
+
 3. If **"Ask the user to pick which object they want"** appears, answer **Done** with the existing name. Say: "the address already exists, so it reuses it instead of creating a duplicate."
 4. Open the new record in **Policy Requests**. Its comments list every address, group, service and the policy the automation created, and **Assets** links the FortiGate from the change's configuration item.
 
    ![The Policy Request for the change with the pull's comments and its Assets link](24-success-policy-request.png?height=500px)
 
+   ![The Policy Request's comments, listing the addresses, group, service and policy the automation created](35-request-comments.png?height=500px)
+
+   ![The Policy Request's Assets tab with FortiGate-Edge-01](36-request-assets.png?height=500px)
+
    ![The Policy Requests list with the new request among the others](37-request-list.png?height=500px)
+
+   {{% expand "The policy run, step by step" %}}
+![The Button: Create policy from Request run graph, waiting at the Show Policy Created decision](25-policy-run-graph.png?height=500px)
+
+![The source addresses step output: the address objects found or created](26-source-address-output.png?height=500px)
+
+![The service step output: the TCP service found or created](27-service-output.png?height=500px)
+
+![The policy step output: the new policy in demo_snow_policy](28-policy-output.png?height=500px)
+
+![The placement step output: the spot the new policy moved to](29-placement-output.png?height=500px)
+   {{% /expand %}}
 
 5. Answer **"Show Policy Created"** with **Push to Firewall**. Say: "this is the human gate before anything reaches a device."
 
    ![The Show Policy Created window with the Push to Firewall and Hold for review buttons](25-success-decision-window.png?height=500px)
+
+   ![The Show Policy Created window opened from the Tasks panel, before the answer](30-decision-window.png?height=500px)
 
 6. Show the install run: retrieve the device, install the package with task tracking, then check the FortiGate through the FortiManager proxy. In FortiManager, the new policy sits below the feed deny and above the last allow.
 
    ![The Executed Playbook Logs run graph for the install subroutine, finished](31-install-run-graph.png?height=500px)
 
    ![The retrieve device output of the install run](32-retrieve-device-output.png?height=500px)
+
+   ![The install package output of the install run, with the FortiManager task finished](33-install-output.png?height=500px)
 
    ![The device check output of the install run, confirming the FortiGate has the policy](34-device-check-output.png?height=500px)
 7. Back in ServiceNow, open the change again.
@@ -281,6 +350,16 @@ Approve the branch's change in ServiceNow, then use **Run now** on the schedule.
 ![The hold change with the work note: held at the FortiManager review gate, not installed, the change stays open](38-hold-change-note.png?height=500px)
 {{% /tab %}}
 {{% /tabs %}}
+
+## 11. Part 3: FortiAgent finds and fixes (optional)
+
+The wrong IP change puts a policy in with the wrong address, so pc-1 loses the Payroll app. FortiAgent works on the same fabric: its space lists the lab devices and MCP servers, and one chat finds why and fixes it.
+
+![The FortiAgent space with the lab devices](nocf08-01-space-devices.png?height=500px)
+
+![The FortiAgent space with its MCP servers](nocf08-02-space-mcp.png?height=500px)
+
+![FortiAgent explains the wrong address object, repoints it in FortiManager, reinstalls and retests pc-1](nocf08-03-fix-chat.png?height=500px)
 
 ## Troubleshooting
 

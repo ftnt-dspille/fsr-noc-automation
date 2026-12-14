@@ -1,0 +1,5 @@
+{
+  "02-servicenow-configurations": ["element box"],
+  "03-servicenow-health-check": ["element box"],
+  "05-fmg-configuration-available": ["element box"]
+}

@@ -1,0 +1,37 @@
+captureMaxHeight: 600
+contentHygiene: true
+devices:
+  soar:
+    type: gui
+    product: fortisoar
+    url: https://fortisoar.example.com
+    user: student
+    pass: placeholder
+  sase:
+    type: gui
+    product: fortisase
+    url: https://portal.prod.fortisase.example.com
+    user: sso
+    pass: placeholder
+  fmg:
+    type: gui
+    product: fortimanager
+    url: https://fortimanager.example.com
+    user: admin
+    pass: placeholder
+  fgt:
+    type: gui
+    product: fortigate
+    url: https://fortigate.example.com
+    user: admin
+    pass: placeholder
+  snow:
+    type: gui
+    url: https://mock-itsm.example.com
+    user: placeholder
+    pass: placeholder
+    login:
+      usernameSelector: '#user_name'
+      passwordSelector: '#user_password'
+      submitSelector: 'button:has-text("Log in")'
+      successSelector: 'h1'

@@ -7,6 +7,8 @@ __pycache__/
 .venv/
 
 
-# local docubot capture config (not part of the site)
-docubot/
+# docubot: specs and labconfig.yaml (placeholders) are tracked; real device values stay local
+docubot/labconfig.local.yaml
+docubot/labconfig.*.local.yaml
+docubot/.scratch/
 .docubot/
