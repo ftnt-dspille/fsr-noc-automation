@@ -56,9 +56,9 @@ async function decide(soar: FortisoarSession, id: string, choice?: 'Push to Fire
 
 /** The schedule's run of the pull, shown in the Playbook Logs panel (the latest finished run of the pull). */
 async function shotPullRun(soar: FortisoarSession, id: string): Promise<void> {
-  await soar.ui.executionLog.openExecutionLogs(soar.page);
+  await soar.ui.executionLog.openExecutionLogs();
   await soar.ui.executionLog.selectRun(PULL);
-  await soar.ui.executionLog.waitForRunFinished(soar.page, { timeoutMs: 600_000 });
+  await soar.ui.executionLog.waitForRunFinished({ timeoutMs: 600_000 });
   await soar.shot(id, {});
 }
 
@@ -180,25 +180,25 @@ export default chapter('chapter-08d-servicenow-noc', {
       const soar = await ctx.open(fortisoar, 'soar');
       await soar.ui.designer.openPlaybookDetail('Sync All Threat Feeds');
       await soar.ui.designer.triggerFromDesigner();
-      await soar.ui.executionLog.waitForRunFinished(soar.page, { timeoutMs: 600_000 });
+      await soar.ui.executionLog.waitForRunFinished({ timeoutMs: 600_000 });
     },
     'nocu08-39-feed-sync-run': async (ctx: StepCtx) => {
       const soar = await ctx.open(fortisoar, 'soar');
-      await soar.ui.executionLog.openExecutionLogs(soar.page);
+      await soar.ui.executionLog.openExecutionLogs();
       await soar.ui.executionLog.selectRun('Sync All Threat Feeds');
-      await soar.ui.executionLog.waitForRunFinished(soar.page, { timeoutMs: 600_000 });
+      await soar.ui.executionLog.waitForRunFinished({ timeoutMs: 600_000 });
       await soar.shot('39-feed-sync-run', {});
     },
     // ---- reset
     'nocu08-41-feed-sync-output': async (ctx: StepCtx) => {
       const soar = await ctx.open(fortisoar, 'soar');
-      await soar.ui.executionLog.openExecutionLogs(soar.page);
+      await soar.ui.executionLog.openExecutionLogs();
       await soar.ui.executionLog.selectRun('Sync All Threat Feeds');
-      await soar.ui.executionLog.waitForRunFinished(soar.page, { timeoutMs: 600_000 });
+      await soar.ui.executionLog.waitForRunFinished({ timeoutMs: 600_000 });
       // The step is an H6 title inside the run graph: its click is intercepted by the node frame, so force it.
       await soar.page.locator('.running-playbook-designer-container').getByText('Sync Each Feed', { exact: true }).first().click({ force: true });
       await soar.page.locator('li.uib-tab.output').first().waitFor({ timeout: 30_000 });
-      await soar.ui.executionLog.expandAll(soar.page, true);
+      await soar.ui.executionLog.expandAll(true);
       await soar.shot('41-feed-sync-output', { waitFor: 'snow-feed-quarantine' });
     },
     'nocu08-40-reset-run': async (ctx: StepCtx) => {
@@ -206,9 +206,9 @@ export default chapter('chapter-08d-servicenow-noc', {
       await soar.ui.modules.openModuleList('alerts');
       const picked = await soar.ui.recordActions.pickExecutePlaybook('NOC Demo - 10 Reset', { from: 'list' });
       if (picked.kind !== 'ran') throw new Error(`expected the reset to run without inputs, got ${picked.kind}`);
-      await soar.ui.executionLog.openExecutionLogs(soar.page);
+      await soar.ui.executionLog.openExecutionLogs();
       await soar.ui.executionLog.selectRun('NOC Demo - 10 Reset');
-      await soar.ui.executionLog.waitForRunFinished(soar.page, { timeoutMs: 900_000 });
+      await soar.ui.executionLog.waitForRunFinished({ timeoutMs: 900_000 });
       await soar.shot('40-reset-run-log', {});
     },
   },
