@@ -8,30 +8,30 @@
     <title>{{ .Site.Title }}</title>
 
     <link
-      href="{{ "/fonts/fontawesome/css/fontawesome-all.min.css" | relURL }}"
+      href="{{ "fonts/fontawesome/css/fontawesome-all.min.css" | relURL }}"
       rel="stylesheet"
       media="print"
       onload="this.media='all';this.onload=null;" />
     <noscript>
       <link
-        href="{{ "/fonts/fontawesome/css/fontawesome-all.min.css" | relURL }}"
+        href="{{ "fonts/fontawesome/css/fontawesome-all.min.css" | relURL }}"
         rel="stylesheet" />
     </noscript>
     <link
-      href="{{ "/css/auto-complete/auto-complete.min.css" | relURL }}"
+      href="{{ "css/auto-complete/auto-complete.min.css" | relURL }}"
       rel="stylesheet"
       media="print"
       onload="this.media='all';this.onload=null;" />
     <noscript>
       <link
-        href="{{ "/css/auto-complete/auto-complete.min.css" | relURL }}"
+        href="{{ "css/auto-complete/auto-complete.min.css" | relURL }}"
         rel="stylesheet" />
     </noscript>
     <link
-      href="{{ "/css/perfect-scrollbar/perfect-scrollbar.min.css" | relURL }}"
+      href="{{ "css/perfect-scrollbar/perfect-scrollbar.min.css" | relURL }}"
       rel="stylesheet" />
-    <link href="{{ "/css/theme.min.css" | relURL }}" rel="stylesheet" />
-    <script src="{{ "/js/mermaid/mermaid.min.js" | relURL }}" defer=""></script>
+    <link href="{{ "css/theme.min.css" | relURL }}" rel="stylesheet" />
+    {{ with resources.Get "js/mermaid/mermaid.min.js" }}<script src="{{ .RelPermalink }}" defer=""></script>{{ end }}
     <style>
       /* override the default flex layout */
       body {
@@ -88,8 +88,7 @@
 
     <h1>{{ .Site.Title }}</h1>
     {{ with .Site.Home }}
-      {{ $modifiedContent :=replace .Content " loading=\"lazy\"" "" }}
-      {{ $modifiedContent |safeHTML }}
+      {{ partial "ap-content.hugo" . }}
       <div class="pagebreak"></div>
     {{ end }}
     {{ range .Site.Sections }}

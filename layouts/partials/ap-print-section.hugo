@@ -1,6 +1,5 @@
 <h1>{{.Title}}</h1>
-{{ $modifiedContent :=replace .Content " loading=\"lazy\"" "" }}
-{{ $modifiedContent |safeHTML }}
+{{ partial "ap-content.hugo" . }}
 <div class="pagebreak"></div>
 {{ range .Pages }}
 {{ if eq .Kind "page" }}

@@ -1,0 +1,10 @@
+{{- /* A page's content for the print-everything page. That page sits at the site root, so a page-relative
+       picture, video or download (src/poster/href="name.png") is re-rooted to the page's own folder. Links with
+       a scheme (http:, mailto:), root-absolute, anchors and query-only links are left alone. Every match on a
+       line is rewritten (the old (.*) form rewrote only the last one). */ -}}
+{{- $folder := path.Dir .RelPermalink -}}
+{{- $c := string .Content -}}
+{{- $c = replaceRE `(<(?:img|video|source|a)\b[^>]*?\s(?:src|poster|href)=")([^/"#?:][^":]*")` (printf `${1}%s/${2}` $folder) $c -}}
+{{- $c = replace $c " loading=\"lazy\"" "" -}}
+{{- $c = replaceRE `<details class="([^"]*)">` `<details class="${1}" open>` $c -}}
+{{- $c | safeHTML -}}

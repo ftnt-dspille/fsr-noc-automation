@@ -36,7 +36,7 @@ def main():
     bad = {}
     for d, _, files in os.walk(root):
         for f in files:
-            if not f.endswith('.html') or f == 'allpages.html':   # the theme's print-all page re-roots relative pictures; out of scope
+            if not f.endswith('.html'):
                 continue
             page = os.path.join(d, f)
             html = open(page, encoding='utf-8', errors='replace').read()
