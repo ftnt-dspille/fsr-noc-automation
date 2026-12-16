@@ -4,6 +4,7 @@
 // Order matters: the steps share one box state. Run them in order on a box that was reset (10 Reset); step 12a approves
 // the success change in ServiceNow (its short description below). A step that needs an earlier one's state says so.
 // Change numbers move on every reset, so the change is found by its short description on the mock change list.
+import type { Page } from '@playwright/test';
 import { chapter, fortisoarPolicy, type StepCtx } from 'docubot';
 import { fortisoar, type FortisoarSession } from 'docubot/products/fortisoar';
 import { SCENARIO, approveChange, changeNumber } from './noc-snow';
@@ -25,7 +26,7 @@ const ASSET = 'FortiGate-Edge-01';
 const ASSET_IP = '192.0.2.10';
 
 /** The success change's number on the mock change list, found by its short description. */
-async function successChangeNumber(page: any): Promise<string> {
+async function successChangeNumber(page: Page): Promise<string> {
   return changeNumber(page, SUCCESS_TITLE);
 }
 

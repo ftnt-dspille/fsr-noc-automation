@@ -9,6 +9,7 @@
 //
 // Run each branch with ONLY=<its steps>; its first step approves the change. Reset with "NOC Demo - 10 Reset" first. A pending decision
 // from an earlier branch must be answered before the next branch starts (the decision step opens the first pending one).
+import type { Page } from '@playwright/test';
 import { chapter, fortisoarPolicy, type StepCtx } from 'docubot';
 import { fortisoar, type FortisoarSession } from 'docubot/products/fortisoar';
 
@@ -24,7 +25,7 @@ const SHOW = 'Show Policy Created';
 const ASK = 'Ask the user to pick which object they want';
 const EXISTING_ADDRESS = 'IP-198.51.100.0/24';
 
-async function openSnowChange(page: any, base: URL, number: string): Promise<void> {
+async function openSnowChange(page: Page, base: URL, number: string): Promise<void> {
   await page.goto(new URL('/change_request_list.do', base).toString(), { waitUntil: 'domcontentloaded' });
   await page.getByRole('link', { name: number, exact: true }).first().click();
   await page.getByText(`Change Request ${number}`).first().waitFor({ timeout: 30_000 });
