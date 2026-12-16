@@ -71,6 +71,8 @@ jobs:
             --environment github \
             --config config.toml,config.github.toml \
             --cacheDir "${{ runner.temp }}/hugo_cache"
+      - name: Check links
+        run: python3 .github/scripts/check-links.py public "/${{ github.event.repository.name }}"
       - name: Debug- Print baseURL and config summary
         run: |
           echo "Base URL:"

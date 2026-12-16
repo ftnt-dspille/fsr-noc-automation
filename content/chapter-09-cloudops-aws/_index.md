@@ -826,12 +826,12 @@ This one is **provided already built**. Two playbooks of this size will not fit 
 of the two, restore is the one better learned by reading than by clicking:
 
 {{% notice tip %}}
-**Download: [`restore-cloud-workload.zip`](/playbooks/restore-cloud-workload.zip)** -- a FortiSOAR
+**Download: [`restore-cloud-workload.zip`](../playbooks/restore-cloud-workload.zip)** -- a FortiSOAR
 configuration export containing the `Restore Cloud Workload` playbook. Import it from
 **Settings → Application Editor → Import Wizard**, and it lands in the same `03 - AWS Cloud Ops`
 collection you have been building in.
 
-The [commented source](/playbooks/restore-cloud-workload.yaml) is the same playbook in a readable
+The [commented source](../playbooks/restore-cloud-workload.yaml) is the same playbook in a readable
 form. Read that; import the zip.
 {{% /notice %}}
 
