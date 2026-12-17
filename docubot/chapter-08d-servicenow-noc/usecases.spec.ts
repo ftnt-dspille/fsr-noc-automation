@@ -2,7 +2,7 @@
 // the reset. Owned by the use-case pictures; the setup pictures (sections 1-5) stay in chapter-08d-servicenow-noc.
 //
 // Flow: the reset seeds the changes in state New (approval requested). A branch's first step approves its change in
-// ServiceNow (the mock console is read-only, so noc-snow.ts writes the approval through its Table API). The schedule
+// ServiceNow (noc-snow.ts clicks the Mock ITSM change form's Approve button). The schedule
 // "NOC firewall rule pull (every 5 min)" picks the approved change up: the bridge finds or creates the Asset, runs the change
 // window guard, creates the Policy Request linked to the Asset, and the Policy Request Automation waits at the decision
 // "Show Policy Created" (Push to Firewall / Hold for review). The result playbook writes back to ServiceNow.
@@ -10,7 +10,7 @@
 // Run each branch with ONLY=<its steps>; its first step approves the change. Reset with "NOC Demo - 10 Reset" first. A pending decision
 // from an earlier branch must be answered before the next branch starts (the decision step opens the first pending one).
 import type { Page } from '@playwright/test';
-import { chapter, fortisoarPolicy, type StepCtx } from 'docubot';
+import { chapter, fortisoarPolicy, pollUntil, type StepCtx } from 'docubot';
 import { fortisoar, type FortisoarSession } from 'docubot/products/fortisoar';
 
 import { SCENARIO, approveChange, changeNumber } from './noc-snow';
@@ -63,20 +63,41 @@ async function shotPullRun(soar: FortisoarSession, id: string): Promise<void> {
   await soar.shot(id, {});
 }
 
-async function shotAsset(soar: FortisoarSession, id: string): Promise<void> {
+async function shotAsset(ctx: StepCtx, soar: FortisoarSession, id: string, number: string): Promise<void> {
   const p = soar.page;
   await soar.ui.modules.openModuleList('assets');
   await p.getByText('FortiGate-Edge-01', { exact: true }).first().click();
   await p.getByText('Asset Details').first().waitFor({ timeout: 60_000 });
+  // The record opens over the Asset list, whose other rows (lab host names) stay in the page the privacy scan reads.
+  // Open the record on its own page (not the side panel), so no list is drawn behind it.
+  await p.waitForURL(/\/modules\/view-panel\/assets\/[0-9a-f-]{36}/, { timeout: 30_000 });
+  await p.goto(p.url().split('?')[0].replace('/modules/view-panel/', '/modules/'), { waitUntil: 'domcontentloaded' });
+  await p.getByText('Asset Details').first().waitFor({ timeout: 60_000 });
   // Framing, not a mask: the picture is the Asset's detail header (name, IP, type) and its linked Policy Request under
   // the Policy Requests related tab. The crop stops above the lower Asset Details rows, which carry run-created record ids.
-  const tab = p.locator('li.ng-scope', { hasText: /^Policy Requests/ }).first();
-  await tab.click();
-  const row = p.getByText(/^Policy Requests-\d+$/).first();
+  // The tab is drawn with a count of 0 before the record's relations load; a click then opens an empty grid.
+  const tab = p.locator('li.ng-scope', { hasText: /^Policy Requests\s*[1-9]/ }).first();
+  await tab.waitFor({ timeout: 60_000 });
+  // Clicked before the record has settled, the tab draws the Alerts column set (AI Verdict, Sub-Source) with empty rows.
+  // Click it again until the grid shows its own column (Policy Request Type).
+  const ownColumn = p.getByText('Policy Request Type').filter({ visible: true }).first();
+  await pollUntil('the Policy Requests grid with its own columns', async () => {
+    await tab.click();
+    return (await ownColumn.waitFor({ timeout: 8_000 }).then(() => true, () => false)) || null;
+  }, { timeoutMs: 90_000, intervalMs: 2_000 });
+  // The record opens in a side panel with the related grid below the fold, and the grid draws only rows on screen:
+  // bring the grid's "<n> Items" bar to the top of the panel so its first rows render.
+  await p.getByText(/^\d+ Items$/).filter({ visible: true }).first().evaluate(e => e.scrollIntoView({ block: 'start' }));
+  // The related grid lists each request by its request ID (the change number).
+  const row = p.getByText(number, { exact: true }).filter({ visible: true }).first();
   await row.waitFor({ timeout: 60_000 });
+  // Lab hosts' .local names (other assets, drawn by the app outside the crop) show as a placeholder.
+  const hosts = await p.evaluate(() => [...new Set((document.body.innerText.match(/\b[A-Za-z0-9][\w-]*\.local\b/g) ?? []))]);
+  for (const h of hosts) ctx.shownAs(h, 'host.example.local');
   await soar.shot(id, {
     crop: [p.getByText('FortiGate-Edge-01', { exact: true }).first(), tab, row],
-    cropPadding: 12,
+    // No padding: the half-cut breadcrumb above the title (the asset's address) would come into the picture.
+    cropPadding: 0,
   });
 }
 
@@ -105,19 +126,31 @@ async function shotRequestFor(ctx: StepCtx, soar: FortisoarSession, id: string, 
 export default chapter('chapter-08d-servicenow-noc', {
   devices: ['soar', 'snow'],
   // The closed changes' work notes carry the policy request's record path (a UUID), which OCR misreads as a key.
-  policy: { ...fortisoarPolicy, redact: true, ocrAllow: { ...fortisoarPolicy.ocrAllow, '26-success-change-closed': [/policy_requests\//], '31-reuse-change-closed': [/policy_requests\//] } },
+  policy: { ...fortisoarPolicy, redact: true, ocrAllow: { ...fortisoarPolicy.ocrAllow, '26-success-change-closed': [/policy_requests\//, /[0-9a-f]{4,}.*-\d{1,5}\)?\.?$/i], '31-reuse-change-closed': [/policy_requests\//] } },
   steps: {
     // ---- success (approved first, then picked up by the scheduled pull)
+    // The change as the reset left it (New, approval requested), with the Approve button the next step clicks.
+    'nocu08-20b-success-approve-button': async (ctx: StepCtx) => {
+      const page = await ctx.gui('snow');
+      const number = await changeNumber(page, SUCCESS);
+      await openSnowChange(page, new URL(page.url()), number);
+      await page.locator('form[action="/change_request_approve.do"] button[type="submit"]').waitFor({ timeout: 30_000 });
+      await ctx.shot(page, '20b-success-change-approve-button', { expect: 'Approve' });
+    },
     'nocu08-21-success-approved': async (ctx: StepCtx) => {
       await snowChangeShot(ctx, SUCCESS, '21-success-change-approved', 'Scheduled', 300_000, true);
     },
     'nocu08-22-success-pull-run': async (ctx: StepCtx) => {
       const soar = await ctx.open(fortisoar, 'soar');
+      // The guide's path: Run now on the schedule (the bridge claims the change, so an overlapping scheduled run adds nothing).
+      await soar.ui.schedules.openSchedules();
+      await soar.ui.schedules.filterSchedules('NOC firewall rule pull');
+      await soar.ui.schedules.triggerScheduleNow('NOC firewall rule pull (every 5 min)');
       await shotPullRun(soar, '22-success-pull-run');
     },
     'nocu08-23-success-asset': async (ctx: StepCtx) => {
       const soar = await ctx.open(fortisoar, 'soar');
-      await shotAsset(soar, '23-success-asset');
+      await shotAsset(ctx, soar, '23-success-asset', await changeNumber(await ctx.gui('snow'), SUCCESS));
     },
     'nocu08-24-success-request': async (ctx: StepCtx) => {
       const soar = await ctx.open(fortisoar, 'soar');

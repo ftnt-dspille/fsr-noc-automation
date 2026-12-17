@@ -25,13 +25,10 @@ devices:
     url: https://fortigate.example.com
     user: admin
     pass: placeholder
+  # Mock ITSM console (mock-itsm repo): docubot's mockitsm driver signs in through its /login.do form.
   snow:
     type: gui
+    product: mockitsm
     url: https://mock-itsm.example.com
     user: placeholder
-    pass: placeholder
-    login:
-      usernameSelector: '#user_name'
-      passwordSelector: '#user_password'
-      submitSelector: 'button:has-text("Log in")'
-      successSelector: 'h1'
+    pass: <your-password>

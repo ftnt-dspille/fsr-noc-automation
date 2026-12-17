@@ -213,7 +213,9 @@ Optional: schedule **Sync All Threat Feeds** too. For a live demo, run it by han
 
 ## 6. Rehearse once
 
-1. In ServiceNow, approve one of the seeded changes, for example the success change. It moves to **Scheduled**.
+1. In ServiceNow, open one of the seeded changes, for example the success change, and click **Approve**. It moves to **Scheduled**.
+
+   ![A ServiceNow change awaiting approval, with its Approve button](20b-success-change-approve-button.png?height=500px)
 
    ![A ServiceNow change, standard and approved, Scheduled on FortiGate-Edge-01](21-success-change-approved.png?height=500px)
 
