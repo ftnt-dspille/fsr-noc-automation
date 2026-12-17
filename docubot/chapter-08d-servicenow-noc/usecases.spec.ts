@@ -91,9 +91,11 @@ async function shotAsset(ctx: StepCtx, soar: FortisoarSession, id: string, numbe
   // The related grid lists each request by its request ID (the change number).
   const row = p.getByText(number, { exact: true }).filter({ visible: true }).first();
   await row.waitFor({ timeout: 60_000 });
-  // Lab hosts' .local names (other assets, drawn by the app outside the crop) show as a placeholder.
-  const hosts = await p.evaluate(() => [...new Set((document.body.innerText.match(/\b[A-Za-z0-9][\w-]*\.local\b/g) ?? []))]);
-  for (const h of hosts) ctx.shownAs(h, 'host.example.local');
+  // Lab hosts' .local names (other assets, drawn by the app outside the crop) show as a placeholder. The whole name
+  // (WIN-EP6.cyops.local) must match: a dot-less pattern keeps only its last label, and the rest of the host stays visible.
+  const hosts = await p.evaluate(() => [...new Set((document.body.innerText.match(/\b[A-Za-z0-9][\w.-]*\.local\b/g) ?? []))]);
+  // The placeholder is an RFC 2606 name: the privacy scan refuses any .local name, so 'host.example.local' would be refused itself.
+  for (const h of hosts) ctx.shownAs(h, 'host.example.com');
   await soar.shot(id, {
     crop: [p.getByText('FortiGate-Edge-01', { exact: true }).first(), tab, row],
     // No padding: the half-cut breadcrumb above the title (the asset's address) would come into the picture.
