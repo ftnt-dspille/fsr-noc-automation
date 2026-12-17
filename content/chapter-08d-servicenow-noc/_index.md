@@ -32,9 +32,15 @@ This demo builds on the [Policy Request Automation](../chapter-08-policy-automat
 | Use case | ServiceNow record | FortiSOAR | FortiManager and FortiGate |
 |---|---|---|---|
 | Threat feed | Server CIs with the quarantine flag set | **Sync All Threat Feeds** checks FortiManager health, reads the flagged CIs and writes their IPs to a feed file | The FortiGate external resource refreshes from the feed file; the deny policy blocks the addresses with no install |
-| Firewall rule change | An approved standard change with the rule fields | The schedule **NOC firewall rule pull (every 5 min)** finds the approved change, links its configuration item to an **Assets** record, checks the change window, and creates a Policy Request | Policy Request Automation builds the addresses, service and policy, places the policy, and installs the package after a human approval |
+| Firewall rule change | An approved standard change with the rule fields | The schedule **NOC firewall rule pull (every 5 min)** reads every approved change and starts each one when its maintenance window opens: it links the configuration item to an **Assets** record, checks the change window, and creates a Policy Request | Policy Request Automation builds the addresses, service and policy, places the policy, and installs the package after a human approval |
 
-Nobody types a change number. Approving the change in ServiceNow is the start. The pull skips a change that already has a Policy Request or a guard deny, so each change runs once.
+Nobody types a change number. The start is the approved change's maintenance window: every 5 minutes the pull reads all approved changes and compares their **Planned start date** and **Planned end date** with the current time (UTC).
+
+* **Window open:** the pull starts the change now, including one whose window opened between two pulls.
+* **Window not open yet:** the pull writes one work note, **FortiSOAR: ... is queued for its maintenance window**, with the start time, and waits.
+* **Window ended before anything ran:** the pull writes one work note, **the maintenance window of ... ended**, and changes nothing on the firewall.
+
+The pull skips a change that already has a Policy Request, so each change runs once.
 
 When the Policy Request finishes, **NOC - Firewall rule result** writes the outcome to the change: completed changes close with close code **successful** and an evidence note; held and failed ones get a note and stay open.
 
@@ -229,7 +235,7 @@ Optional: schedule **Sync All Threat Feeds** too. For a live demo, run it by han
 
 ## 7. Prepare before the audience joins
 
-1. On the **Alerts** list, open **Execute** and run **NOC Demo - 10 Reset**. It removes the policies and objects a previous run created, installs the package, resets the quarantine flags to the two seed servers, closes leftover demo changes, and seeds four new changes waiting for approval: success, reuse, guard deny (its window already ended) and hold. Nothing runs until you approve one.
+1. On the **Alerts** list, open **Execute** and run **NOC Demo - 10 Reset**. It removes the policies and objects a previous run created, installs the package, resets the quarantine flags to the two seed servers, closes leftover demo changes, and seeds new changes waiting for approval: success, reuse, guard deny (its window already ended), hold, and one whose window opens 10 minutes after the reset. Nothing runs until you approve one.
 2. Run **NOC Demo - 20 Verify** and check that it reports **READY**.
 3. Open these tabs:
    * ServiceNow: the change list and the server CI list
@@ -319,7 +325,7 @@ Approve the branch's change in ServiceNow, then use **Run now** on the schedule.
 | Branch | What the audience sees |
 |---|---|
 | Reuse | The pull asks which existing address to use; no duplicate address object in FortiManager |
-| Guard deny | The change window already ended: a work note **FortiSOAR: change window guard denied** on the change, and no Policy Request |
+| Window ended | The change window already ended: a work note **the maintenance window of ... ended** on the change, and no Policy Request |
 | Hold | Answer **"Show Policy Created"** with **Hold for review**: nothing is installed, the change gets a note and stays open |
 | Not approved | A change left unapproved is never pulled |
 
@@ -340,7 +346,7 @@ Approve the branch's change in ServiceNow, then use **Run now** on the schedule.
 
 ![Executed Playbook Logs showing the pull run for the guard deny change](33-guard-pull-run.png?height=500px)
 
-![The guard deny change with the change window guard denied work note](34-guard-deny-note.png?height=500px)
+![The guard deny change with the maintenance window ended work note](34-guard-deny-note.png?height=500px)
 {{% /tab %}}
 {{% tab title="Hold" %}}
 ![The approved hold change in ServiceNow](35-hold-change-approved.png?height=500px)
@@ -367,7 +373,7 @@ The wrong IP change puts a policy in with the wrong address, so pc-1 loses the P
 
 | Symptom | Cause | Fix |
 |---|---|---|
-| The pull ends with a guard deny on a change you expected to pass | The change has no configuration item, or its window is closed | Set the configuration item, or move the change window, then approve a new change: the pull does not retry a denied one |
+| An approved change never starts | Its window has not opened (look for the **queued** work note) or already ended (the **window ended** note), or it has no configuration item | Wait for the window, or reschedule the change to a new window: the next pull starts it when that window opens |
 | An approved change is never pulled | It is not in **Scheduled**, not from the firewall rule template, or already has a Policy Request | Check its state and template; each change runs once |
 | The install fails with **get install scripts error** | The install step runs without task tracking | Set `track_task: true` on the retrieve and install steps |
 | The install fails on a stale device | FortiManager's copy of the FortiGate config is out of date | Retrieve the device config into FortiManager before installing |

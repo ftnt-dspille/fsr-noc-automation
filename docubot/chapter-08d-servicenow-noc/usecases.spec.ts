@@ -191,7 +191,7 @@ export default chapter('chapter-08d-servicenow-noc', {
       await shotPullRun(soar, '33-guard-pull-run');
     },
     'nocu08-34-guard-note': async (ctx: StepCtx) => {
-      await snowChangeShot(ctx, GUARD, '34-guard-deny-note', 'guard denied');
+      await snowChangeShot(ctx, GUARD, '34-guard-deny-note', 'before the firewall rule was applied');
     },
     // ---- hold (approved first, then picked up by the scheduled pull)
     'nocu08-35-hold-approved': async (ctx: StepCtx) => {
