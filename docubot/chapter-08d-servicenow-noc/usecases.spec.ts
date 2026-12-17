@@ -128,7 +128,7 @@ async function shotRequestFor(ctx: StepCtx, soar: FortisoarSession, id: string, 
 export default chapter('chapter-08d-servicenow-noc', {
   devices: ['soar', 'snow'],
   // The closed changes' work notes carry the policy request's record path (a UUID), which OCR misreads as a key.
-  policy: { ...fortisoarPolicy, redact: true, ocrAllow: { ...fortisoarPolicy.ocrAllow, '26-success-change-closed': [/policy_requests\//, /[0-9a-f]{4,}.*-\d{1,5}\)?\.?$/i], '31-reuse-change-closed': [/policy_requests\//] } },
+  policy: { ...fortisoarPolicy, redact: true, ocrAllow: { ...fortisoarPolicy.ocrAllow, '26-success-change-closed': [/policy_requests\//, /\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}-\d{1,5}\b/i], '31-reuse-change-closed': [/policy_requests\//] } },
   steps: {
     // ---- success (approved first, then picked up by the scheduled pull)
     // The change as the reset left it (New, approval requested), with the Approve button the next step clicks.

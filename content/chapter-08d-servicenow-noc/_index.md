@@ -274,6 +274,8 @@ Optional: schedule **Sync All Threat Feeds** too. For a live demo, run it by han
 
    The bridge found or created the Asset for the change's configuration item and linked the new Policy Request to it:
 
+   ![The FortiGate-Edge-01 asset with its Policy Requests tab listing the change's request, still in progress](23-success-asset.png?height=500px)
+
 3. If **"Ask the user to pick which object they want"** appears, answer **Done** with the existing name. Say: "the address already exists, so it reuses it instead of creating a duplicate."
 4. Open the new record in **Policy Requests**. Its comments list every address, group, service and the policy the automation created, and **Assets** links the FortiGate from the change's configuration item.
 
