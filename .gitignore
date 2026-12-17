@@ -12,3 +12,4 @@ docubot/labconfig.local.yaml
 docubot/labconfig.*.local.yaml
 docubot/.scratch/
 .docubot/
+.docubot/
