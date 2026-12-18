@@ -110,6 +110,17 @@ async function openTabs(soar: FortisoarSession) {
   return pcp;
 }
 
+/** Layout options: the same dashboard, with the widget's header picker set to one tab style and one wizard style. */
+async function openWithLook(soar: FortisoarSession, tabs: string, wizard: string) {
+  await soar.ui.dashboards.gotoDashboards();
+  await soar.ui.dashboards.selectDashboard(DASHBOARD);
+  const pcp = await soar.widget('pcp');
+  await pcp.ready({ spinner: '.pcp-rd-spin' });
+  await pcp.loc('look-tabs').selectOption(tabs);
+  await pcp.loc('look-wizard').selectOption(wizard);
+  return pcp;
+}
+
 export default chapter('chapter-noc-wizard', {
   devices: ['soar'],
   policy: { ...fortisoarPolicy },
@@ -185,6 +196,54 @@ export default chapter('chapter-noc-wizard', {
       await pcp.click('tab-overview');
       await pcp.loc('metric-num-A-0').filter({ hasNotText: '...' }).waitFor({ timeout: 30_000 });
       await soar.shot('09-control-room', { expect: 'Policy Requests by status' });
+    },
+    'nocw02-01-tabs-pills': async (ctx: StepCtx) => {
+      arrangeBox({ collections: ['00 - Policy Request Automation'], schedule: false, guard: false });
+      const soar = await ctx.open(fortisoar, 'soar');
+      const pcp = await openWithLook(soar, 'pills', 'top');
+      if (await pcp.has('gate-skip')) { await pcp.click('gate-skip'); await pcp.click('gate-skip-anyway'); }
+      await pcp.click('tab-overview');
+      await pcp.loc('metric-num-A-0').filter({ hasNotText: '...' }).waitFor({ timeout: 30_000 });
+      await soar.shot('tabs-pills', { expect: 'Policy Requests' });
+    },
+    'nocw02-02-tabs-underline': async (ctx: StepCtx) => {
+      arrangeBox({ collections: ['00 - Policy Request Automation'], schedule: false, guard: false });
+      const soar = await ctx.open(fortisoar, 'soar');
+      const pcp = await openWithLook(soar, 'underline', 'top');
+      if (await pcp.has('gate-skip')) { await pcp.click('gate-skip'); await pcp.click('gate-skip-anyway'); }
+      await pcp.click('tab-overview');
+      await pcp.loc('metric-num-A-0').filter({ hasNotText: '...' }).waitFor({ timeout: 30_000 });
+      await soar.shot('tabs-underline', { expect: 'Policy Requests' });
+    },
+    'nocw02-03-tabs-rail': async (ctx: StepCtx) => {
+      arrangeBox({ collections: ['00 - Policy Request Automation'], schedule: false, guard: false });
+      const soar = await ctx.open(fortisoar, 'soar');
+      const pcp = await openWithLook(soar, 'rail', 'top');
+      if (await pcp.has('gate-skip')) { await pcp.click('gate-skip'); await pcp.click('gate-skip-anyway'); }
+      await pcp.click('tab-overview');
+      await pcp.loc('metric-num-A-0').filter({ hasNotText: '...' }).waitFor({ timeout: 30_000 });
+      await soar.shot('tabs-rail', { expect: 'Policy Requests' });
+    },
+    'nocw02-04-wizard-top': async (ctx: StepCtx) => {
+      const soar = await ctx.open(fortisoar, 'soar');
+      const pcp = await openWithLook(soar, 'pills', 'top');
+      if (await pcp.has('gate-resume')) await pcp.click('gate-resume');
+      await pcp.loc('wizard').waitFor({ state: 'visible', timeout: 30_000 });
+      await soar.shot('wizard-top', { expect: 'Set up the pack first' });
+    },
+    'nocw02-05-wizard-side': async (ctx: StepCtx) => {
+      const soar = await ctx.open(fortisoar, 'soar');
+      const pcp = await openWithLook(soar, 'pills', 'side');
+      if (await pcp.has('gate-resume')) await pcp.click('gate-resume');
+      await pcp.loc('wizard').waitFor({ state: 'visible', timeout: 30_000 });
+      await soar.shot('wizard-side', { expect: 'Set up the pack first' });
+    },
+    'nocw02-06-wizard-bar': async (ctx: StepCtx) => {
+      const soar = await ctx.open(fortisoar, 'soar');
+      const pcp = await openWithLook(soar, 'pills', 'bar');
+      if (await pcp.has('gate-resume')) await pcp.click('gate-resume');
+      await pcp.loc('wizard').waitFor({ state: 'visible', timeout: 30_000 });
+      await soar.shot('wizard-bar', { expect: 'Set up the pack first' });
     },
     'nocw01-99-teardown': async (ctx: StepCtx) => {
       arrangeBox({ collections: ['00 - Policy Request Automation', 'ServiceNow Asset Threat Feeds', 'NOC Demo - Setup and Reset'], schedule: false, guard: false });
