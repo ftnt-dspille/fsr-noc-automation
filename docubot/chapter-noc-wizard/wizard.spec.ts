@@ -369,6 +369,20 @@ export default chapter('chapter-noc-wizard', {
       await pcp.loc('proven-count').waitFor({ timeout: 30_000 });
       await soar.shot('proven-second-load');
     },
+    'nocw05-01-usecase-details': async (ctx: StepCtx) => {
+      const soar = await ctx.open(fortisoar, 'soar');
+      const pcp = await openWizard(soar);
+      await pcp.click('usecase-card-A');
+      await pcp.loc('usecase-detail-A').waitFor({ state: 'visible', timeout: 15_000 });
+      await soar.shot('usecase-details-open', { expect: 'Playbooks turned on' });
+    },
+    'nocw05-02-wizard-bar-progress': async (ctx: StepCtx) => {
+      const soar = await ctx.open(fortisoar, 'soar');
+      const pcp = await openWithLook(soar, 'pills', 'bar');
+      if (await pcp.has('gate-resume')) await pcp.click('gate-resume');
+      await pcp.loc('wizard').waitFor({ state: 'visible', timeout: 30_000 });
+      await soar.shot('wizard-bar-progress', { expect: 'Set up the pack first' });
+    },
     'nocw01-99-teardown': async (ctx: StepCtx) => {
       arrangeBox({ collections: ['00 - Policy Request Automation', 'ServiceNow Asset Threat Feeds', 'NOC Demo - Setup and Reset'], schedule: false, guard: false });
       const soar = await ctx.open(fortisoar, 'soar');
