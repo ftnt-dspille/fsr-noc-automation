@@ -116,8 +116,11 @@ async function openWithLook(soar: FortisoarSession, tabs: string, wizard: string
   await soar.ui.dashboards.selectDashboard(DASHBOARD);
   const pcp = await soar.widget('pcp');
   await pcp.ready({ spinner: '.pcp-rd-spin' });
+  await pcp.click('look-toggle');
   await pcp.loc('look-tabs').selectOption(tabs);
   await pcp.loc('look-wizard').selectOption(wizard);
+  const defaults: Record<string, string> = { overview: 'cards', readiness: 'table', settings: 'table', actions: 'list', runs: 'table', records: 'table', inputs: 'table', history: 'table' };
+  for (const [p, v] of Object.entries(defaults)) await pcp.loc(`look-${p}`).selectOption(v);
   return pcp;
 }
 
@@ -244,6 +247,103 @@ export default chapter('chapter-noc-wizard', {
       if (await pcp.has('gate-resume')) await pcp.click('gate-resume');
       await pcp.loc('wizard').waitFor({ state: 'visible', timeout: 30_000 });
       await soar.shot('wizard-bar', { expect: 'Set up the pack first' });
+    },
+    'nocw03-01-view-overview': async (ctx: StepCtx) => {
+      const soar = await ctx.open(fortisoar, 'soar');
+      const pcp = await openWithLook(soar, 'pills', 'top');
+      if (await pcp.has('gate-skip')) { await pcp.click('gate-skip'); await pcp.click('gate-skip-anyway'); }
+      await pcp.click('tab-overview');
+      await pcp.loc('metric-num-A-0').filter({ hasNotText: '...' }).waitFor({ timeout: 30_000 });
+      await pcp.loc('look-overview').selectOption('cards');
+      await soar.shot('view-overview-cards');
+      await pcp.loc('look-overview').selectOption('tiles');
+      await soar.shot('view-overview-tiles');
+      await pcp.loc('look-overview').selectOption('compact');
+      await soar.shot('view-overview-compact');
+    },
+    'nocw03-02-view-readiness': async (ctx: StepCtx) => {
+      const soar = await ctx.open(fortisoar, 'soar');
+      const pcp = await openWithLook(soar, 'pills', 'top');
+      if (await pcp.has('gate-skip')) { await pcp.click('gate-skip'); await pcp.click('gate-skip-anyway'); }
+      await pcp.click('tab-readiness');
+      await pcp.loc('look-readiness').selectOption('table');
+      await soar.shot('view-readiness-table');
+      await pcp.loc('look-readiness').selectOption('compact');
+      await soar.shot('view-readiness-compact');
+      await pcp.loc('look-readiness').selectOption('cards');
+      await soar.shot('view-readiness-cards');
+    },
+    'nocw03-03-view-settings': async (ctx: StepCtx) => {
+      const soar = await ctx.open(fortisoar, 'soar');
+      const pcp = await openWithLook(soar, 'pills', 'top');
+      if (await pcp.has('gate-skip')) { await pcp.click('gate-skip'); await pcp.click('gate-skip-anyway'); }
+      await pcp.click('tab-settings');
+      await pcp.loc('look-settings').selectOption('table');
+      await soar.shot('view-settings-table');
+      await pcp.loc('look-settings').selectOption('compact');
+      await soar.shot('view-settings-compact');
+      await pcp.loc('look-settings').selectOption('cards');
+      await soar.shot('view-settings-cards');
+    },
+    'nocw03-04-view-actions': async (ctx: StepCtx) => {
+      const soar = await ctx.open(fortisoar, 'soar');
+      const pcp = await openWithLook(soar, 'pills', 'top');
+      if (await pcp.has('gate-skip')) { await pcp.click('gate-skip'); await pcp.click('gate-skip-anyway'); }
+      await pcp.click('tab-actions');
+      await pcp.loc('look-actions').selectOption('list');
+      await soar.shot('view-actions-list');
+      await pcp.loc('look-actions').selectOption('grid');
+      await soar.shot('view-actions-grid');
+      await pcp.loc('look-actions').selectOption('compact');
+      await soar.shot('view-actions-compact');
+    },
+    'nocw03-05-view-runs': async (ctx: StepCtx) => {
+      const soar = await ctx.open(fortisoar, 'soar');
+      const pcp = await openWithLook(soar, 'pills', 'top');
+      if (await pcp.has('gate-skip')) { await pcp.click('gate-skip'); await pcp.click('gate-skip-anyway'); }
+      await pcp.click('tab-runs');
+      await pcp.loc('look-runs').selectOption('table');
+      await soar.shot('view-runs-table');
+      await pcp.loc('look-runs').selectOption('compact');
+      await soar.shot('view-runs-compact');
+      await pcp.loc('look-runs').selectOption('cards');
+      await soar.shot('view-runs-cards');
+    },
+    'nocw03-06-view-records': async (ctx: StepCtx) => {
+      const soar = await ctx.open(fortisoar, 'soar');
+      const pcp = await openWithLook(soar, 'pills', 'top');
+      if (await pcp.has('gate-skip')) { await pcp.click('gate-skip'); await pcp.click('gate-skip-anyway'); }
+      await pcp.click('tab-records');
+      await pcp.loc('look-records').selectOption('table');
+      await soar.shot('view-records-table');
+      await pcp.loc('look-records').selectOption('compact');
+      await soar.shot('view-records-compact');
+      await pcp.loc('look-records').selectOption('cards');
+      await soar.shot('view-records-cards');
+    },
+    'nocw03-07-view-inputs': async (ctx: StepCtx) => {
+      const soar = await ctx.open(fortisoar, 'soar');
+      const pcp = await openWithLook(soar, 'pills', 'top');
+      if (await pcp.has('gate-skip')) { await pcp.click('gate-skip'); await pcp.click('gate-skip-anyway'); }
+      await pcp.click('tab-inputs');
+      await pcp.loc('look-inputs').selectOption('table');
+      await soar.shot('view-inputs-table');
+      await pcp.loc('look-inputs').selectOption('compact');
+      await soar.shot('view-inputs-compact');
+      await pcp.loc('look-inputs').selectOption('cards');
+      await soar.shot('view-inputs-cards');
+    },
+    'nocw03-08-view-history': async (ctx: StepCtx) => {
+      const soar = await ctx.open(fortisoar, 'soar');
+      const pcp = await openWithLook(soar, 'pills', 'top');
+      if (await pcp.has('gate-skip')) { await pcp.click('gate-skip'); await pcp.click('gate-skip-anyway'); }
+      await pcp.click('tab-history');
+      await pcp.loc('look-history').selectOption('table');
+      await soar.shot('view-history-table');
+      await pcp.loc('look-history').selectOption('compact');
+      await soar.shot('view-history-compact');
+      await pcp.loc('look-history').selectOption('cards');
+      await soar.shot('view-history-cards');
     },
     'nocw01-99-teardown': async (ctx: StepCtx) => {
       arrangeBox({ collections: ['00 - Policy Request Automation', 'ServiceNow Asset Threat Feeds', 'NOC Demo - Setup and Reset'], schedule: false, guard: false });
