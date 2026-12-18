@@ -1,0 +1,199 @@
+// NOC pack setup wizard: choose the use cases, turn exactly those on, read the box back.
+//
+// Box 92 with pack 1.0.7 installed (playbooks inactive, schedule off) and the Playbook Control Panel on the "NOC Pack
+// Setup" dashboard. Every step sets the choice it needs through the wizard's own switches, so ONLY=<id> runs alone. After
+// each activation the playbook and schedule state is read back through pyfsr, independent of the widget.
+//
+// make chapter T=<repo> CH=chapter-noc-wizard BOX=92 [ONLY=<ids>]
+import { chapter, fortisoarPolicy, type StepCtx } from 'docubot';
+import { fortisoar, pyfsrJson, type FortisoarSession } from 'docubot/products/fortisoar';
+
+const DASHBOARD = 'NOC Pack Setup';
+const SCHEDULE = 'NOC firewall rule pull (every 5 min)';
+const COLLECTIONS = ['00 - Policy Request Automation', 'NOC Firewall Rule Change', 'ServiceNow Asset Threat Feeds', 'ServiceNow NOC Use Cases', 'NOC Demo - Setup and Reset'];
+
+interface BoxState { active: Record<string, number>; total: Record<string, number>; schedule: boolean; guard: boolean }
+
+/** Active playbooks per collection, the window-guard playbook and the pull schedule, read through pyfsr. */
+function readBox(): BoxState {
+  const script = `import json, sys
+from pyfsr import FortiSOAR
+c = FortiSOAR.from_env()
+names = json.loads(sys.argv[1]); sched = sys.argv[2]
+active, total, guard = {}, {}, False
+for col in c.workflow_collections.list(relationships=True):
+    if col.name in names:
+        wf = col.workflows or []
+        g = (lambda w, k: w.get(k) if isinstance(w, dict) else getattr(w, k, None))
+        total[col.name] = len(wf)
+        active[col.name] = sum(1 for w in wf if g(w, "isActive"))
+        if col.name == "ServiceNow NOC Use Cases":
+            guard = any(g(w, "name") == "NOC - Change window guard" and g(w, "isActive") for w in wf)
+on = [t for t in c.schedules.list() if t.name == sched]
+print(json.dumps({"active": active, "total": total, "schedule": bool(on and on[0].enabled), "guard": guard}))`;
+  return pyfsrJson(script, [JSON.stringify(COLLECTIONS), SCHEDULE]) as unknown as BoxState;
+}
+
+/** Arrange: put the box in a given state through pyfsr (collections whose playbooks are all on, the guard, the schedule). */
+function arrangeBox(want: { collections: string[]; schedule: boolean; guard: boolean }): void {
+  const script = `import json, sys
+from pyfsr import FortiSOAR
+c = FortiSOAR.from_env()
+names = json.loads(sys.argv[1]); want = json.loads(sys.argv[2]); sched = sys.argv[3]
+g = (lambda w, k: w.get(k) if isinstance(w, dict) else getattr(w, k, None))
+for col in c.workflow_collections.list(relationships=True):
+    if col.name not in names:
+        continue
+    for w in col.workflows or []:
+        on = col.name in want["collections"] or (want["guard"] and g(w, "name") == "NOC - Change window guard")
+        if bool(g(w, "isActive")) != on:
+            c.playbooks.update(g(w, "uuid"), isActive=on)
+c.schedules.set_enabled(sched, bool(want["schedule"]))
+print(json.dumps({"ok": True}))`;
+  pyfsrJson(script, [JSON.stringify(COLLECTIONS), JSON.stringify(want), SCHEDULE]);
+}
+
+function expectState(label: string, got: BoxState, want: { collections: string[]; schedule: boolean; guard: boolean }): void {
+  for (const name of COLLECTIONS) {
+    const on = got.active[name] ?? 0;
+    const all = got.total[name] ?? 0;
+    const expectedOn = want.collections.includes(name);
+    // The window guard lives in ServiceNow NOC Use Cases: one playbook of three is on when only B is chosen.
+    const okCount = name === 'ServiceNow NOC Use Cases' ? (expectedOn ? on === all : on === (want.guard ? 1 : 0)) : (expectedOn ? on === all : on === 0);
+    if (!okCount) throw new Error(`${label}: ${name} has ${on} of ${all} playbooks on; expected ${expectedOn ? 'all' : name === 'ServiceNow NOC Use Cases' && want.guard ? 'only the guard' : 'none'}`);
+  }
+  if (got.schedule !== want.schedule) throw new Error(`${label}: the pull schedule is ${got.schedule ? 'on' : 'off'}; expected ${want.schedule ? 'on' : 'off'}`);
+  if (got.guard !== want.guard && !want.collections.includes('ServiceNow NOC Use Cases')) throw new Error(`${label}: window guard is ${got.guard ? 'on' : 'off'}; expected ${want.guard ? 'on' : 'off'}`);
+}
+
+/** Open the setup dashboard and wait for the wizard's first screen. */
+async function openWizard(soar: FortisoarSession) {
+  await soar.ui.dashboards.gotoDashboards();
+  await soar.ui.dashboards.selectDashboard(DASHBOARD);
+  const pcp = await soar.widget('pcp');
+  await pcp.ready({ spinner: '.pcp-rd-spin' });
+  // A skipped setup leaves the tabs showing: Open setup brings the wizard back.
+  if (await pcp.has('gate-resume')) await pcp.click('gate-resume');
+  // A saved choice re-opens the wizard on the first step that is not ready: the stepper's first node goes back to the choice.
+  if (!(await pcp.has('usecase-toggle-A'))) await pcp.click('step-node-usecases');
+  await pcp.loc('usecase-toggle-A').waitFor({ state: 'visible', timeout: 30_000 });
+  return pcp;
+}
+
+/** Bring the use-case switches to exactly `want` by clicking the ones that differ. */
+async function choose(pcp: Awaited<ReturnType<typeof openWizard>>, want: string[]): Promise<void> {
+  for (const id of ['A', 'B', 'C', 'D', 'E']) {
+    const box = pcp.loc(`usecase-toggle-${id}`);
+    const on = await box.isChecked();
+    if (on !== want.includes(id)) await pcp.click(`usecase-toggle-${id}`);
+  }
+}
+
+async function planAndTurnOn(soar: FortisoarSession, pcp: Awaited<ReturnType<typeof openWizard>>, want: string[], shotId: string, planText: RegExp): Promise<void> {
+  await choose(pcp, want);
+  const plan = await pcp.text('usecase-plan-text');
+  if (!planText.test(plan)) throw new Error(`the plan reads "${plan}"; expected ${planText}`);
+  await soar.shot(`${shotId}-plan`, { expect: 'Will turn' });
+  await pcp.click('usecase-apply');
+  await pcp.loc('usecase-result').waitFor({ state: 'visible', timeout: 120_000 });
+  await soar.shot(`${shotId}-done`, { expect: (await pcp.text('usecase-result')).split(' ').slice(0, 2).join(' ') });
+}
+
+/** Open the dashboard past the setup gate (the checks are not all ticked on a demo box) and return the widget. */
+async function openTabs(soar: FortisoarSession) {
+  await soar.ui.dashboards.gotoDashboards();
+  await soar.ui.dashboards.selectDashboard(DASHBOARD);
+  const pcp = await soar.widget('pcp');
+  await pcp.ready({ spinner: '.pcp-rd-spin' });
+  if (await pcp.has('gate-skip')) { await pcp.click('gate-skip'); await pcp.click('gate-skip-anyway'); }
+  await pcp.loc('tab-overview').waitFor({ state: 'visible', timeout: 30_000 });
+  return pcp;
+}
+
+export default chapter('chapter-noc-wizard', {
+  devices: ['soar'],
+  policy: { ...fortisoarPolicy },
+  steps: {
+    'nocw01-01-choose': async (ctx: StepCtx) => {
+      const soar = await ctx.open(fortisoar, 'soar');
+      const pcp = await openWizard(soar);
+      await soar.shot('01-choose', { expect: 'What do you want to set up?' });
+      await choose(pcp, ['A']);
+    },
+    'nocw01-02-only-a': async (ctx: StepCtx) => {
+      arrangeBox({ collections: [], schedule: false, guard: false });
+      const soar = await ctx.open(fortisoar, 'soar');
+      const pcp = await openWizard(soar);
+      await planAndTurnOn(soar, pcp, ['A'], '02-only-a', /22 playbooks/);
+      expectState('only A', readBox(), { collections: ['00 - Policy Request Automation'], schedule: false, guard: false });
+    },
+    'nocw01-03-a-and-b': async (ctx: StepCtx) => {
+      arrangeBox({ collections: ['00 - Policy Request Automation'], schedule: false, guard: false });
+      const soar = await ctx.open(fortisoar, 'soar');
+      const pcp = await openWizard(soar);
+      await planAndTurnOn(soar, pcp, ['A', 'B'], '03-a-and-b', /5 playbooks and 1 schedule/);
+      expectState('A and B', readBox(), { collections: ['00 - Policy Request Automation', 'NOC Firewall Rule Change'], schedule: true, guard: true });
+    },
+    'nocw01-04-b-off': async (ctx: StepCtx) => {
+      arrangeBox({ collections: ['00 - Policy Request Automation', 'NOC Firewall Rule Change'], schedule: true, guard: true });
+      const soar = await ctx.open(fortisoar, 'soar');
+      const pcp = await openWizard(soar);
+      await planAndTurnOn(soar, pcp, ['A'], '04-b-off', /off|5 playbooks/i);
+      expectState('B off again', readBox(), { collections: ['00 - Policy Request Automation'], schedule: false, guard: false });
+    },
+    'nocw01-05-a-and-c': async (ctx: StepCtx) => {
+      arrangeBox({ collections: ['00 - Policy Request Automation'], schedule: false, guard: false });
+      const soar = await ctx.open(fortisoar, 'soar');
+      const pcp = await openWizard(soar);
+      await planAndTurnOn(soar, pcp, ['A', 'C'], '05-a-and-c', /4 playbooks/);
+      expectState('A and C', readBox(), { collections: ['00 - Policy Request Automation', 'ServiceNow Asset Threat Feeds'], schedule: false, guard: false });
+    },
+    'nocw01-06-overview': async (ctx: StepCtx) => {
+      arrangeBox({ collections: ['00 - Policy Request Automation'], schedule: false, guard: false });
+      const soar = await ctx.open(fortisoar, 'soar');
+      const pcp = await openTabs(soar);
+      await pcp.click('tab-overview');
+      await pcp.loc('metric-num-A-0').waitFor({ state: 'visible', timeout: 30_000 });
+      await pcp.loc('metric-num-A-0').filter({ hasNotText: '...' }).waitFor({ timeout: 30_000 });
+      await soar.shot('06-overview', { expect: 'Policy Requests' });
+    },
+    'nocw01-07-actions-follow': async (ctx: StepCtx) => {
+      const soar = await ctx.open(fortisoar, 'soar');
+      const pcp = await openTabs(soar);
+      await pcp.click('tab-actions');
+      await pcp.loc('panel-actions').waitFor({ state: 'visible', timeout: 30_000 });
+      await soar.shot('07-actions-follow', { expect: 'Create policy from Request' });
+    },
+    'nocw01-08-overview-demo': async (ctx: StepCtx) => {
+      arrangeBox({ collections: ['00 - Policy Request Automation'], schedule: false, guard: false });
+      const soar = await ctx.open(fortisoar, 'soar');
+      const wiz = await openWizard(soar);
+      await planAndTurnOn(soar, wiz, ['A', 'E'], '08-demo-on', /12 playbooks/);
+      const pcp = await openTabs(soar);
+      await pcp.click('tab-overview');
+      await pcp.loc('overview-run-0').waitFor({ state: 'visible', timeout: 30_000 });
+      await soar.shot('08-overview-demo', { expect: 'Reset' });
+    },
+    'nocw01-09-control-room': async (ctx: StepCtx) => {
+      arrangeBox({ collections: ['00 - Policy Request Automation'], schedule: false, guard: false });
+      const soar = await ctx.open(fortisoar, 'soar');
+      await soar.ui.dashboards.gotoDashboards();
+      await soar.ui.dashboards.selectDashboard('NOC Control Room');
+      const pcp = await soar.widget('pcp');
+      await pcp.ready({ spinner: '.pcp-rd-spin' });
+      if (await pcp.has('gate-skip')) { await pcp.click('gate-skip'); await pcp.click('gate-skip-anyway'); }
+      await pcp.click('tab-overview');
+      await pcp.loc('metric-num-A-0').filter({ hasNotText: '...' }).waitFor({ timeout: 30_000 });
+      await soar.shot('09-control-room', { expect: 'Policy Requests by status' });
+    },
+    'nocw01-99-teardown': async (ctx: StepCtx) => {
+      arrangeBox({ collections: ['00 - Policy Request Automation', 'ServiceNow Asset Threat Feeds', 'NOC Demo - Setup and Reset'], schedule: false, guard: false });
+      const soar = await ctx.open(fortisoar, 'soar');
+      const pcp = await openWizard(soar);
+      await choose(pcp, ['A']);
+      await pcp.click('usecase-apply');
+      await pcp.loc('usecase-result').waitFor({ state: 'visible', timeout: 120_000 });
+      expectState('teardown', readBox(), { collections: ['00 - Policy Request Automation'], schedule: false, guard: false });
+    },
+  },
+});
