@@ -345,6 +345,17 @@ export default chapter('chapter-noc-wizard', {
       await pcp.loc('look-history').selectOption('cards');
       await soar.shot('view-history-cards');
     },
+    'nocw04-01-global-variables': async (ctx: StepCtx) => {
+      const soar = await ctx.open(fortisoar, 'soar');
+      const pcp = await openWithLook(soar, 'pills', 'top');
+      if (await pcp.has('gate-skip')) { await pcp.click('gate-skip'); await pcp.click('gate-skip-anyway'); }
+      await pcp.click('tab-readiness');
+      await soar.shot('global-variables-empty');
+      await pcp.loc('global-input-noc-var-noc_fmg_manager').fill('fmg-lab');
+      await pcp.click('global-save-noc-var-noc_fmg_manager');
+      await pcp.loc('readiness-detail-noc-var-noc_fmg_manager').filter({ hasText: 'Set to fmg-lab' }).waitFor({ timeout: 30_000 });
+      await soar.shot('global-variables-saved');
+    },
     'nocw01-99-teardown': async (ctx: StepCtx) => {
       arrangeBox({ collections: ['00 - Policy Request Automation', 'ServiceNow Asset Threat Feeds', 'NOC Demo - Setup and Reset'], schedule: false, guard: false });
       const soar = await ctx.open(fortisoar, 'soar');
