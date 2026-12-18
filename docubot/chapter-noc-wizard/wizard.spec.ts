@@ -356,6 +356,19 @@ export default chapter('chapter-noc-wizard', {
       await pcp.loc('readiness-detail-noc-var-noc_fmg_manager').filter({ hasText: 'Set to fmg-lab' }).waitFor({ timeout: 30_000 });
       await soar.shot('global-variables-saved');
     },
+    'nocw04-02-proven-checks': async (ctx: StepCtx) => {
+      const soar = await ctx.open(fortisoar, 'soar');
+      let pcp = await openWithLook(soar, 'pills', 'top');
+      if (await pcp.has('gate-skip')) { await pcp.click('gate-skip'); await pcp.click('gate-skip-anyway'); }
+      await pcp.click('tab-readiness');
+      await pcp.loc('readiness-recheck').click();
+      await soar.shot('proven-first-load');
+      pcp = await openWithLook(soar, 'pills', 'top');
+      if (await pcp.has('gate-skip')) { await pcp.click('gate-skip'); await pcp.click('gate-skip-anyway'); }
+      await pcp.click('tab-readiness');
+      await pcp.loc('proven-count').waitFor({ timeout: 30_000 });
+      await soar.shot('proven-second-load');
+    },
     'nocw01-99-teardown': async (ctx: StepCtx) => {
       arrangeBox({ collections: ['00 - Policy Request Automation', 'ServiceNow Asset Threat Feeds', 'NOC Demo - Setup and Reset'], schedule: false, guard: false });
       const soar = await ctx.open(fortisoar, 'soar');
