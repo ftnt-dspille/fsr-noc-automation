@@ -121,7 +121,7 @@ async function openWithLook(soar: FortisoarSession, tabs: string, wizard: string
   await pcp.click('look-toggle');
   await pcp.loc('look-tabs').selectOption(tabs);
   await pcp.loc('look-wizard').selectOption(wizard);
-  const defaults: Record<string, string> = { overview: 'cards', readiness: 'table', settings: 'table', actions: 'list', runs: 'table', records: 'table', inputs: 'table', history: 'table' };
+  const defaults: Record<string, string> = { overview: 'cards', readiness: 'table', settings: 'table', actions: 'list', runs: 'table', records: 'table', inputs: 'cards', history: 'table' };
   for (const [p, v] of Object.entries(defaults)) { if (await pcp.has(`look-${p}`)) await pcp.loc(`look-${p}`).selectOption(v); }
   return pcp;
 }
@@ -344,12 +344,10 @@ export default chapter('chapter-noc-wizard', {
       const pcp = await openWithLook(soar, 'pills', 'top', IOC_DASHBOARD);
       if (await pcp.has('gate-skip')) { await pcp.click('gate-skip'); await pcp.click('gate-skip-anyway'); }
       await pcp.click('tab-inputs');
-      await pcp.loc('look-inputs').selectOption('table');
-      await soar.shot('view-inputs-table');
-      await pcp.loc('look-inputs').selectOption('compact');
-      await soar.shot('view-inputs-compact');
       await pcp.loc('look-inputs').selectOption('cards');
       await soar.shot('view-inputs-cards');
+      await pcp.loc('look-inputs').selectOption('compact');
+      await soar.shot('view-inputs-compact');
     },
     'nocw03-08-view-history': async (ctx: StepCtx) => {
       const soar = await ctx.open(fortisoar, 'soar');
