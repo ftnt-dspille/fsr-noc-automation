@@ -248,6 +248,19 @@ export default chapter('chapter-noc-wizard', {
       await pcp.loc('wizard').waitFor({ state: 'visible', timeout: 30_000 });
       await soar.shot('wizard-bar', { expect: 'Set up the pack first' });
     },
+    'nocw02-07-wizard-stages': async (ctx: StepCtx) => {
+      // Every wizard style at each of its screens: the check screen it lands on, the use-case choice and the summary.
+      const soar = await ctx.open(fortisoar, 'soar');
+      for (const style of ['top', 'side', 'bar']) {
+        const pcp = await openWithLook(soar, 'pills', style);
+        if (await pcp.has('gate-resume')) await pcp.click('gate-resume');
+        await pcp.loc('wizard').waitFor({ state: 'visible', timeout: 30_000 });
+        await soar.shot(`wizard-${style}-check`, { expect: 'Set up' });
+        if (style === 'bar') continue;
+        if (await pcp.has('step-node-usecases')) { await pcp.click('step-node-usecases'); await pcp.loc('usecase-toggle-A').waitFor({ state: 'visible', timeout: 30_000 }); await soar.shot(`wizard-${style}-choose`, { expect: 'Use cases' }); }
+        if (await pcp.has('step-node-summary')) { await pcp.click('step-node-summary'); await pcp.loc('summary-title').waitFor({ state: 'visible', timeout: 30_000 }); await soar.shot(`wizard-${style}-summary`, { expect: 'Summary' }); }
+      }
+    },
     'nocw03-01-view-overview': async (ctx: StepCtx) => {
       const soar = await ctx.open(fortisoar, 'soar');
       const pcp = await openWithLook(soar, 'pills', 'top');
