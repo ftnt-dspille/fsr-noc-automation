@@ -307,6 +307,9 @@ export default chapter('chapter-noc-wizard', {
       await soar.shot('view-actions-list');
       await pcp.loc('look-actions').selectOption('grid');
       await soar.shot('view-actions-grid');
+      await pcp.click('action-more-0');
+      await soar.shot('view-actions-grid-open');
+      await pcp.click('action-more-0');
       await pcp.loc('look-actions').selectOption('compact');
       await soar.shot('view-actions-compact');
     },
