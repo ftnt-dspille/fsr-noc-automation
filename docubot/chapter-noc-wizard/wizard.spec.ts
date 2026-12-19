@@ -9,6 +9,8 @@ import { chapter, fortisoarPolicy, type StepCtx } from 'docubot';
 import { fortisoar, pyfsrJson, type FortisoarSession } from 'docubot/products/fortisoar';
 
 const DASHBOARD = 'NOC Pack Setup';
+// The per-tab pictures use the dashboard whose collection has runs, records, pending inputs and a settings history.
+const IOC_DASHBOARD = 'IOC Auto-Block Control';
 const SCHEDULE = 'NOC firewall rule pull (every 5 min)';
 const COLLECTIONS = ['00 - Policy Request Automation', 'NOC Firewall Rule Change', 'ServiceNow Asset Threat Feeds', 'ServiceNow NOC Use Cases', 'NOC Demo - Setup and Reset'];
 
@@ -111,16 +113,16 @@ async function openTabs(soar: FortisoarSession) {
 }
 
 /** Layout options: the same dashboard, with the widget's header picker set to one tab style and one wizard style. */
-async function openWithLook(soar: FortisoarSession, tabs: string, wizard: string) {
+async function openWithLook(soar: FortisoarSession, tabs: string, wizard: string, dashboard: string = DASHBOARD) {
   await soar.ui.dashboards.gotoDashboards();
-  await soar.ui.dashboards.selectDashboard(DASHBOARD);
+  await soar.ui.dashboards.selectDashboard(dashboard);
   const pcp = await soar.widget('pcp');
   await pcp.ready({ spinner: '.pcp-rd-spin' });
   await pcp.click('look-toggle');
   await pcp.loc('look-tabs').selectOption(tabs);
   await pcp.loc('look-wizard').selectOption(wizard);
   const defaults: Record<string, string> = { overview: 'cards', readiness: 'table', settings: 'table', actions: 'list', runs: 'table', records: 'table', inputs: 'table', history: 'table' };
-  for (const [p, v] of Object.entries(defaults)) await pcp.loc(`look-${p}`).selectOption(v);
+  for (const [p, v] of Object.entries(defaults)) { if (await pcp.has(`look-${p}`)) await pcp.loc(`look-${p}`).selectOption(v); }
   return pcp;
 }
 
@@ -276,7 +278,7 @@ export default chapter('chapter-noc-wizard', {
     },
     'nocw03-02-view-readiness': async (ctx: StepCtx) => {
       const soar = await ctx.open(fortisoar, 'soar');
-      const pcp = await openWithLook(soar, 'pills', 'top');
+      const pcp = await openWithLook(soar, 'pills', 'top', IOC_DASHBOARD);
       if (await pcp.has('gate-skip')) { await pcp.click('gate-skip'); await pcp.click('gate-skip-anyway'); }
       await pcp.click('tab-readiness');
       await pcp.loc('look-readiness').selectOption('table');
@@ -288,7 +290,7 @@ export default chapter('chapter-noc-wizard', {
     },
     'nocw03-03-view-settings': async (ctx: StepCtx) => {
       const soar = await ctx.open(fortisoar, 'soar');
-      const pcp = await openWithLook(soar, 'pills', 'top');
+      const pcp = await openWithLook(soar, 'pills', 'top', IOC_DASHBOARD);
       if (await pcp.has('gate-skip')) { await pcp.click('gate-skip'); await pcp.click('gate-skip-anyway'); }
       await pcp.click('tab-settings');
       await pcp.loc('look-settings').selectOption('table');
@@ -300,7 +302,7 @@ export default chapter('chapter-noc-wizard', {
     },
     'nocw03-04-view-actions': async (ctx: StepCtx) => {
       const soar = await ctx.open(fortisoar, 'soar');
-      const pcp = await openWithLook(soar, 'pills', 'top');
+      const pcp = await openWithLook(soar, 'pills', 'top', IOC_DASHBOARD);
       if (await pcp.has('gate-skip')) { await pcp.click('gate-skip'); await pcp.click('gate-skip-anyway'); }
       await pcp.click('tab-actions');
       await pcp.loc('look-actions').selectOption('list');
@@ -315,7 +317,7 @@ export default chapter('chapter-noc-wizard', {
     },
     'nocw03-05-view-runs': async (ctx: StepCtx) => {
       const soar = await ctx.open(fortisoar, 'soar');
-      const pcp = await openWithLook(soar, 'pills', 'top');
+      const pcp = await openWithLook(soar, 'pills', 'top', IOC_DASHBOARD);
       if (await pcp.has('gate-skip')) { await pcp.click('gate-skip'); await pcp.click('gate-skip-anyway'); }
       await pcp.click('tab-runs');
       await pcp.loc('look-runs').selectOption('table');
@@ -327,7 +329,7 @@ export default chapter('chapter-noc-wizard', {
     },
     'nocw03-06-view-records': async (ctx: StepCtx) => {
       const soar = await ctx.open(fortisoar, 'soar');
-      const pcp = await openWithLook(soar, 'pills', 'top');
+      const pcp = await openWithLook(soar, 'pills', 'top', IOC_DASHBOARD);
       if (await pcp.has('gate-skip')) { await pcp.click('gate-skip'); await pcp.click('gate-skip-anyway'); }
       await pcp.click('tab-records');
       await pcp.loc('look-records').selectOption('table');
@@ -339,7 +341,7 @@ export default chapter('chapter-noc-wizard', {
     },
     'nocw03-07-view-inputs': async (ctx: StepCtx) => {
       const soar = await ctx.open(fortisoar, 'soar');
-      const pcp = await openWithLook(soar, 'pills', 'top');
+      const pcp = await openWithLook(soar, 'pills', 'top', IOC_DASHBOARD);
       if (await pcp.has('gate-skip')) { await pcp.click('gate-skip'); await pcp.click('gate-skip-anyway'); }
       await pcp.click('tab-inputs');
       await pcp.loc('look-inputs').selectOption('table');
@@ -351,7 +353,7 @@ export default chapter('chapter-noc-wizard', {
     },
     'nocw03-08-view-history': async (ctx: StepCtx) => {
       const soar = await ctx.open(fortisoar, 'soar');
-      const pcp = await openWithLook(soar, 'pills', 'top');
+      const pcp = await openWithLook(soar, 'pills', 'top', IOC_DASHBOARD);
       if (await pcp.has('gate-skip')) { await pcp.click('gate-skip'); await pcp.click('gate-skip-anyway'); }
       await pcp.click('tab-history');
       await pcp.loc('look-history').selectOption('table');
