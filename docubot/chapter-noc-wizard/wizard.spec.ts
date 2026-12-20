@@ -173,6 +173,70 @@ export default chapter('chapter-noc-wizard', {
       await pcp.loc('metric-num-A-0').filter({ hasNotText: '...' }).waitFor({ timeout: 30_000 });
       await soar.shot('06-overview', { expect: 'Policy Requests' });
     },
+    'nocw01-06b-dashboard': async (ctx: StepCtx) => {
+      const soar = await ctx.open(fortisoar, 'soar');
+      const pcp = await openTabs(soar);
+      await pcp.click('tab-overview');
+      await pcp.loc('dash-kpis').waitFor({ state: 'visible', timeout: 60_000 });
+      await pcp.loc('dash-heatmap').waitFor({ state: 'visible', timeout: 30_000 });
+      await soar.shot('06b-dashboard', { expect: 'Run outcomes by day' });
+      await pcp.loc('dash-heatmap').scrollIntoViewIfNeeded();
+      await soar.shot('06c-dashboard-lower', { expect: 'Playbook activity' });
+    },
+    'nocw01-06c-dashboard-links': async (ctx: StepCtx) => {
+      const soar = await ctx.open(fortisoar, 'soar');
+      const pcp = await openTabs(soar);
+      await pcp.click('tab-overview');
+      await pcp.loc('kpi-link-failed').waitFor({ state: 'visible', timeout: 60_000 });
+      await pcp.click('kpi-link-failed');
+      await pcp.loc('panel-runs').waitFor({ state: 'visible', timeout: 30_000 });
+      if ((await pcp.loc('runs-status').inputValue()) !== 'failed') throw new Error('Failed tile did not filter Runs to failed');
+      await soar.shot('06d-dashboard-link-failed', { expect: 'failed' });
+    },
+    'nocw01-06e-dashboard-schedules': async (ctx: StepCtx) => {
+      const soar = await ctx.open(fortisoar, 'soar');
+      await soar.ui.dashboards.gotoDashboards();
+      await soar.ui.dashboards.selectDashboard(IOC_DASHBOARD);
+      const pcp = await soar.widget('pcp');
+      await pcp.ready({ spinner: '.pcp-rd-spin' });
+      if (await pcp.has('gate-skip')) { await pcp.click('gate-skip'); await pcp.click('gate-skip-anyway'); }
+      await pcp.click('tab-overview');
+      await pcp.loc('dash-schedules').waitFor({ state: 'visible', timeout: 60_000 });
+      await pcp.loc('sched-0').waitFor({ state: 'visible', timeout: 30_000 });
+      await pcp.loc('dash-schedules').scrollIntoViewIfNeeded();
+      await soar.shot('06e-dashboard-schedules', { expect: 'Schedules' });
+    },
+    'nocw01-06f-two-collections': async (ctx: StepCtx) => {
+      const soar = await ctx.open(fortisoar, 'soar');
+      await soar.ui.dashboards.gotoDashboards();
+      await soar.ui.dashboards.selectDashboard('PCP Two Collections');
+      const pcp = await soar.widget('pcp');
+      await pcp.ready({ spinner: '.pcp-rd-spin' });
+      if (await pcp.has('gate-skip')) { await pcp.click('gate-skip'); await pcp.click('gate-skip-anyway'); }
+      await pcp.click('tab-overview');
+      await pcp.loc('dash-heatmap').waitFor({ state: 'visible', timeout: 60_000 });
+      await soar.shot('06f-two-collections-overview', { expect: 'IOC Auto-Block + NOC Pack Setup' });
+      await pcp.loc('dash-heatmap').scrollIntoViewIfNeeded();
+      await pcp.loc('heat-0').waitFor({ state: 'visible', timeout: 30_000 });
+      await soar.shot('06i-two-collections-heatmap', { expect: 'Playbook activity' });
+      await pcp.click('tab-actions');
+      await pcp.loc('panel-actions').waitFor({ state: 'visible', timeout: 30_000 });
+      await soar.shot('06g-two-collections-actions', { expect: 'IOC Auto-Block + NOC Pack Setup' });
+    },
+    'nocw01-06h-two-collections-settings': async (ctx: StepCtx) => {
+      const soar = await ctx.open(fortisoar, 'soar');
+      await soar.ui.dashboards.gotoDashboards();
+      await soar.ui.dashboards.selectDashboard('PCP Two Collections');
+      const pcp = await soar.widget('pcp');
+      await pcp.ready({ spinner: '.pcp-rd-spin' });
+      await soar.ui.dashboards.enterEditMode();
+      await soar.ui.dashboards.openWidgetEditDialog('PCP Two Collections');
+      await pcp.loc('cfg-collection', { within: 'dialog' }).waitFor({ state: 'visible', timeout: 30_000 });
+      await soar.shot('06h-two-collections-settings', { expect: 'Playbook collection' });
+      await pcp.loc('cfg-close', { within: 'dialog' }).evaluate((el: HTMLElement) => el.click());
+      await pcp.loc('cfg-collection', { within: 'dialog' }).waitFor({ state: 'detached', timeout: 15_000 });
+      await soar.ui.dashboards.discardDashboardEdits('PCP Two Collections');
+    },
     'nocw01-07-actions-follow': async (ctx: StepCtx) => {
       const soar = await ctx.open(fortisoar, 'soar');
       const pcp = await openTabs(soar);
