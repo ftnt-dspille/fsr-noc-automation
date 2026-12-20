@@ -37,6 +37,17 @@ export default chapter('chapter-station-sample', {
       await pcp.loc('usecase-toggle-A').waitFor({ state: 'visible', timeout: 30_000 });
       await soar.shot('01-choose', { expect: 'What do you want to set up?' });
     },
+    'stn01-01b-turn-on': async (ctx: StepCtx) => {
+      const soar = await ctx.open(fortisoar, 'soar');
+      const pcp = await open(soar);
+      if (await pcp.has('gate-resume')) await pcp.click('gate-resume');
+      if (!(await pcp.has('usecase-toggle-A'))) await pcp.click('step-node-usecases');
+      await pcp.loc('usecase-toggle-A').waitFor({ state: 'visible', timeout: 30_000 });
+      await soar.shot('01b-plan', { expect: 'Will turn' });
+      await pcp.click('usecase-apply');
+      await pcp.loc('usecase-result').waitFor({ state: 'visible', timeout: 120_000 });
+      await soar.shot('01c-turned-on', { expect: (await pcp.text('usecase-result')).split(' ').slice(0, 2).join(' ') });
+    },
     'stn01-02-checks': async (ctx: StepCtx) => {
       const soar = await ctx.open(fortisoar, 'soar');
       const pcp = await open(soar);
@@ -93,6 +104,16 @@ export default chapter('chapter-station-sample', {
       await pcp.click('tab-inputs');
       await pcp.loc('panel-inputs').waitFor({ state: 'visible', timeout: 30_000 });
       await soar.shot('08-inputs', { expect: 'Approve spacewalk' });
+    },
+    'stn01-08b-inputs-conditional': async (ctx: StepCtx) => {
+      const soar = await ctx.open(fortisoar, 'soar');
+      const pcp = await openTabs(soar);
+      await pcp.click('tab-inputs');
+      await pcp.loc('panel-inputs').waitFor({ state: 'visible', timeout: 30_000 });
+      const level = pcp.loc('panel-inputs').locator('[data-testid^="pcp-input-field-"][data-testid$="-level"]').first();
+      await level.waitFor({ state: 'visible', timeout: 30_000 });
+      await level.scrollIntoViewIfNeeded();
+      await soar.shot('08b-inputs-select-closed', { expect: 'Ration oxygen' });
     },
     'stn01-09-history': async (ctx: StepCtx) => {
       const soar = await ctx.open(fortisoar, 'soar');
