@@ -143,6 +143,21 @@ pyfsr comes from PyPI (`pip install pyfsr`). `listener/fsr_client.py` also
 honors `PYFSR_SRC` pointing at a source tree, for uninstalled checkouts. The
 client is duck-typed everywhere; tests inject a fake.
 
+## Run it with no Microsoft 365 tenant
+
+`tools/offline_demo.py` runs the sender, the receiver and the listener against a
+mockpack server that plays Teams. Cards arrive in the mock's Teams page,
+you answer them there, and the runs go on:
+
+```bash
+pip install -r requirements.txt jinja2
+python tools/offline_demo.py --mock http://127.0.0.1:8765/msgraph-teams --channel SOC/Incidents
+```
+
+Without a FortiSOAR it walks the chapter's exported playbooks itself. With `--fsr <alias> --channel-iri <iri>` it
+serves a real one from the pyfsr instance registry. `--oncall` adds the @mention and `--assign` sends the questions
+to one person's chat.
+
 ## Chat commands
 
 Inbound text messages to the bot that match `status <INC-XXXX>` or

@@ -186,6 +186,15 @@ def test_send_card_carries_mention_entities_only_when_given():
 
 
 # ---------------------------------------------------------------- commands
+def test_status_reads_the_typed_records_newer_pyfsr_returns():
+    class Typed:
+        def model_dump(self, by_alias=False):
+            return dict(INC) if by_alias else {"id_iri": INC["@id"], "ticketID": INC["ticketID"]}
+
+    reply = CommandHandler(FakeSoar([Typed()])).run(Command(verb="status", ref="INC-123"), "Alex")
+    assert reply.startswith("INC-123: Phish on finance")
+
+
 def test_status_reports_the_incident_fields():
     soar = FakeSoar([INC])
     reply = CommandHandler(soar).run(Command(verb="status", ref="INC-123"), "Ola")

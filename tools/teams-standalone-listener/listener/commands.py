@@ -54,7 +54,11 @@ class CommandHandler:
         members = response.get("hydra:member") or response.get("member") or []
         if not members:
             return None
-        return IncidentSummary.model_validate(members[0])
+        # Newer pyfsr returns typed records; the summary reads the wire names ("@id").
+        record = members[0]
+        if hasattr(record, "model_dump"):
+            record = record.model_dump(by_alias=True)
+        return IncidentSummary.model_validate(record)
 
     def run(self, command: Command, responder_name: str | None) -> str:
         """Return the reply text for one command."""
