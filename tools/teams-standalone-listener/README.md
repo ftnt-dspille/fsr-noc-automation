@@ -158,6 +158,8 @@ Without a FortiSOAR it walks the chapter's exported playbooks itself. With `--fs
 serves a real one from the pyfsr instance registry. `--oncall` adds the @mention and `--assign` sends the questions
 to one person's chat.
 
+To leave it running, use `--repeat` or the image in `deploy/offline-demo/`: finished flows start again.
+
 ## Chat commands
 
 Inbound text messages to the bot that match `status <INC-XXXX>` or

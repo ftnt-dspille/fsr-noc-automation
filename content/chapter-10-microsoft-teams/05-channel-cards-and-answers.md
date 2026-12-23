@@ -39,8 +39,8 @@ the time.
 
 ![A card updated in place to Answered by](08-card-answered-in-place.png?height=500px)
 
-A card with a required control does not submit until the control has a value. A checkbox left unticked
-shows a required-field message on the card.
+A card with a required control does not submit until the control has a value. A checkbox is optional:
+leave it unticked to answer no.
 
 ## You are done when
 

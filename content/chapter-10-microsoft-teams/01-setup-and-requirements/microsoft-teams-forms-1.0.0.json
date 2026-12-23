@@ -499,7 +499,7 @@
                         "tooltip": "",
                         "dataType": "checkbox",
                         "formType": "checkbox",
-                        "required": true,
+                        "required": false,
                         "_expanded": true,
                         "templateUrl": "app/components/form/fields/checkbox.html",
                         "defaultValue": null,
@@ -507,7 +507,7 @@
                         "playbookField": true,
                         "jinjaExpressionView": true,
                         "useRecordFieldDefault": false,
-                        "requiredCondition": "required",
+                        "requiredCondition": "notrequired",
                         "_addRequiredConditions": true
                       }
                     ]
