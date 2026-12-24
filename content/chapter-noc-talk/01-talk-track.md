@@ -35,4 +35,4 @@ Before the call, pre-publish one indicator (the refresh takes about two and a ha
 
 **Reset**
 
-Demo indicators carry the source "NOC demo TAXII proof". The reset step that deletes them is not in the playbook yet; delete them by hand before a rehearsal.
+Demo indicators carry the source "NOC demo TAXII proof". **NOC Demo - 10 Reset** deletes them, so run it before a rehearsal.

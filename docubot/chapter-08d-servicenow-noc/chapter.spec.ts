@@ -18,7 +18,7 @@ import { chapter, fortisoarPolicy, type StepCtx } from 'docubot';
 import { fortisoar, type FortisoarSession } from 'docubot/products/fortisoar';
 import { openImportDialog, openModuleList, openExecuteMenu } from 'docubot/products/fortisoar';
 import * as ch from 'docubot/products/fortisoar';
-import { SCENARIO, changeNumber } from './noc-snow';
+import { SCENARIO, changeNumber, openChange, openSnowList } from './noc-snow';
 
 const SETUP_COLLECTION = 'NOC Demo - Setup and Reset';
 
@@ -120,19 +120,18 @@ export default chapter('chapter-08d-servicenow-noc', {
       const page = await ctx.gui('snow');
       // The reset re-seeds the scenario changes (new numbers each time): open the success change by its short description.
       const number = await changeNumber(page, SCENARIO.success);
-      await page.getByRole('link', { name: number, exact: true }).first().click({ timeout: 20000 });
-      await page.getByText(`Change Request ${number}`).first().waitFor({ timeout: 30_000 });
-      await ctx.shot(page, '13-standard-change-template', { expect: 'Standard template' });
+      await openChange(page, number);
+      await ctx.shot(page, '13-standard-change-template', { expect: 'Standard' });
     },
     'nocd08-04-mock-change-requests': async (ctx: StepCtx) => {
       const page = await ctx.gui('snow');
-      await page.goto(new URL('/change_request_list.do', page.url()).toString(), { waitUntil: 'domcontentloaded' });
-      await ctx.shot(page, '04-mock-change-requests', { expect: 'Change Requests' });
+      await openSnowList(page, 'change_request');
+      await ctx.shot(page, '04-mock-change-requests', { expect: 'Change requests' });
     },
     'nocd08-05-mock-cmdb-cis': async (ctx: StepCtx) => {
       const page = await ctx.gui('snow');
-      await page.goto(new URL('/cmdb_ci_list.do', page.url()).toString(), { waitUntil: 'domcontentloaded' });
-      await ctx.shot(page, '05-mock-cmdb-cis', { expect: 'CMDB CIs' });
+      await openSnowList(page, 'cmdb_ci', 'FortiGate-Edge-01');
+      await ctx.shot(page, '05-mock-cmdb-cis', { expect: 'FortiGate-Edge-01' });
     },
   },
 });

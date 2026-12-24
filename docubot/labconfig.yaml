@@ -25,10 +25,10 @@ devices:
     url: https://fortigate.example.com
     user: admin
     pass: placeholder
-  # Mock ITSM console (mock-itsm repo): docubot's mockitsm driver signs in through its /login.do form.
+  # The ServiceNow stand-in: mockpack's portal (no sign-in), docubot's mockpack driver.
   snow:
     type: gui
-    product: mockitsm
-    url: https://mock-itsm.example.com
+    product: mockpack
+    url: https://mockpack.example.com
     user: placeholder
     pass: <your-password>

@@ -13,17 +13,20 @@ ServiceNow is where the NOC already works. In this demo FortiSOAR turns two ever
 - Turn an approved ServiceNow firewall rule change into a FortiManager policy, installed to the FortiGate behind a human approval
 - Close the change in ServiceNow with the evidence, and show the deny, hold and error branches
 
-**Tested with:** FortiSOAR 8.0.1, FortiManager and FortiGate 7.6, the FortiManager JSON-RPC and ServiceNow connectors, the FortiManager ZTP Flow solution pack 1.2.0, and a mock ServiceNow (Table and change APIs).
+**Tested with:** FortiSOAR 8.0.1, FortiManager and FortiGate 7.6, the FortiManager JSON-RPC, ServiceNow and ServiceNow CMDB connectors, and a mock ServiceNow (Table and change APIs).
 
-This demo builds on the [Policy Request Automation](../chapter-08-policy-automation/) lab: the same Policy Request playbooks do the FortiManager work, and ServiceNow becomes the front door.
+The [Policy Request Automation](../chapter-08-policy-automation/) lab explains the playbooks that do the FortiManager work. Here ServiceNow becomes their front door.
 
 ## What you need
 
-* **FortiSOAR 8.0 or later** with a role that can install connectors and solution packs, import playbook collections, and run playbooks.
-* **FortiManager** managing one **FortiGate**, reachable from FortiSOAR over HTTPS with an API administrator.
-* **ServiceNow** with the change and CMDB tables (a developer instance works), and an account that can read change requests and CIs and write work notes.
-* The [Policy Request Automation](../chapter-08-policy-automation/) lab, **Part 1** (FortiManager setup) and **Part 2** (FortiSOAR setup), completed. This page adds ServiceNow and the threat feed on top.
-* The [ServiceNow connector](../chapter-02b-itsm-connectors/10-servicenow-connector/) lab completed: the **ServiceNow** connector with a working default configuration.
+* **FortiSOAR 8.0 or later** with a role that can install connectors and solution packs, edit roles, and run playbooks.
+* **FortiManager 7.6** managing one **FortiGate 7.6**, reachable from FortiSOAR over HTTPS with an API administrator. The demo playbooks stop before any change on another version.
+* On that FortiGate, interfaces named **port3** (users) and **port4** (servers). The seeded demo changes use these names.
+* **ServiceNow** with the change and CMDB tables (a developer instance works), and an account that can create and update change requests, read and update CIs, and write work notes. The [ServiceNow connector](../chapter-02b-itsm-connectors/10-servicenow-connector/) lab shows how to connect it.
+
+{{% notice warning %}}
+Use a lab FortiManager and FortiGate. **00 Setup** and **10 Reset** install a policy package on the FortiGate.
+{{% /notice %}}
 
 ---
 
@@ -48,17 +51,15 @@ When the Policy Request finishes, **NOC - Firewall rule result** writes the outc
 FortiManager installs use `track_task: true` on the connector's execute operation. The connector opens and closes a FortiManager session per call; without task tracking the session ends while the install runs and FortiManager fails it with **get install scripts error**.
 {{% /notice %}}
 
-## 1. Install the connectors and the solution pack
+## 1. Install the connectors
 
-1. In FortiSOAR, open **Content Hub** and install these, if the earlier labs did not:
-   * **ServiceNow** (3.7.0 or later)
-   * **ServiceNow CMDB** (1.0.0 or later)
-   * **Fortinet FortiManager JSON-RPC**
-   * the **FortiManager ZTP Flow** solution pack (1.2.0 or later). Policy Request Automation calls two of its playbooks.
+1. Install these connectors:
+   * **ServiceNow** (3.7.0 or later) and **ServiceNow CMDB** (1.0.0 or later), from **Content Hub**
+   * **Fortinet FortiManager JSON-RPC** (1.2.10 or later), from [soarshelf](https://soarshelf.cse-fortisoar.com/items/fortinet-fortimanager-json-rpc). The Content Hub version is older.
 
    ![The Content Hub Manage view with the ServiceNow and ServiceNow CMDB connectors installed](01-content-hub-manage.png?height=500px)
 
-2. Give each connector a configuration and tick **Mark As Default Configuration**. The demo playbooks read the configuration names from **> NOC demo settings** (step 4), so any name works.
+2. Give each connector a configuration and tick **Mark As Default Configuration**. Give **ServiceNow** and **ServiceNow CMDB** the same server address. Note the name of the FortiManager configuration: you need it in section 4.
 
    ![The ServiceNow connector's Configurations tab with its default configuration](02-servicenow-configurations.png?height=500px)
 
@@ -68,23 +69,34 @@ FortiManager installs use `track_task: true` on the connector's execute operatio
 
    ![The FortiManager JSON-RPC configuration, marked as the default, with health check Available](05-fmg-configuration-available.png?height=500px)
 
-**You are done when** the ServiceNow and FortiManager JSON-RPC configurations show **Available**.
+**You are done when** all three configurations show **Available**.
 
-## 2. Import the playbooks from soarshelf
+## 2. Install the solution pack
 
-Import these items from the **ServiceNow for NOC teams** collection on [soarshelf](https://soarshelf.cse-fortisoar.com/), in this order. Download each, then import it in **Orchestration** > **Playbooks** > **Import**:
+1. Install the [Playbook Control Panel](https://soarshelf.cse-fortisoar.com/items/playbook-control-panel) widget (1.0.17 or later) from soarshelf. The pack's setup wizard runs in it.
+2. Download [ServiceNow NOC change to FortiManager policy](https://soarshelf.cse-fortisoar.com/items/servicenow-noc-change-to-fortimanager-policy) from soarshelf, then upload the `.zip` in **Content Hub** as a solution pack and install it.
 
-![The Import dialog for playbook collections, waiting for a file](06-import-collections-dialog.png?height=500px)
+   ![The ServiceNow NOC Change to FortiManager Policy solution pack in Content Hub, installed](../chapter-noc-pack-quickstart/01-pack-installed.png?height=500px)
 
-1. **Policy request automation**: builds and installs the FortiManager policy. It replaces the package you imported in the Policy Request lab, with the install fixes.
-2. **ServiceNow NOC device down, change window guard and standard change**: holds **NOC - Change window guard**, which the pull calls.
-3. **ServiceNow firewall rule change to a FortiManager policy**: **NOC - Firewall rule pull**, **> NOC firewall rule bridge** and **NOC - Firewall rule result**.
-4. **Sync ServiceNow quarantined CIs into a FortiManager threat feed**: the **ServiceNow Asset Threat Feeds** collection.
-5. **NOC Demo - Setup and Reset**: **00 Setup**, **10 Reset**, **20 Verify** and their subroutines.
+3. Give the **NOC Policy Request Operator** role to each person who works Policy Requests.
+
+   ![The NOC Policy Request Operator role with its permissions on the Policy Requests module](../chapter-noc-pack-quickstart/02-role-policy-requests.png?height=500px)
+
+4. In the **Full App Permissions** role, tick **Create**, **Read**, **Update**, **Delete** and **Execute** for **Policy Requests**. Scheduled playbooks run with this role, and the pull fails with **403** without it.
+
+The pack brings the **Policy Requests** module with its **Assets** tab, the **NOC Control Room** dashboard, and these playbook collections:
+
+| Collection | What it does |
+|---|---|
+| **00 - Policy Request Automation** | Builds and installs the FortiManager policy |
+| **NOC Firewall Rule Change** | **NOC - Firewall rule pull** with its schedule, **> NOC firewall rule bridge** and **NOC - Firewall rule result** |
+| **ServiceNow NOC Use Cases** | **NOC - Change window guard**, which the pull calls |
+| **ServiceNow Asset Threat Feeds** | **Sync All Threat Feeds** |
+| **NOC Demo - Setup and Reset** | **00 Setup**, **10 Reset**, **20 Verify** and their subroutines |
 
 ![The NOC Demo - Setup and Reset collection with its playbooks](10-setup-collection.png?height=500px)
 
-Imported playbooks arrive inactive. Activate every playbook in these collections except **Button: Create policy from Request v2**, which stays inactive.
+Every playbook and the schedule arrive turned off. You turn them on in section 4.
 
 The policy chain that runs is **Handle new Policy Requests**, which calls **Button: Create policy from Request**. Its canvas and the create-policy canvas:
 
@@ -112,13 +124,7 @@ The policy chain that runs is **Handle new Policy Requests**, which calls **Butt
 ![The Button: Create policy from Request v2 canvas, which stays inactive](18-create-policy-v2-canvas.png?height=500px)
 {{% /expand %}}
 
-Then link Policy Requests to Assets once: add a many-to-many relationship field **Assets** (`assets`) to the **Policy Requests** module and publish the module. Then add an **Assets** tab to the Policy Request detail view (**Edit Template**, a **Tabs** widget with a relationship tab that includes **Assets**) and save the view. The pull fills the field, so each Policy Request shows the firewall it changes on its **Assets** tab.
-
-Last, create the schedule: in **Automation** > **Schedules**, add **NOC firewall rule pull (every 5 min)** for **NOC - Firewall rule pull**, every 5 minutes, with **Exit if running**.
-
-![The Schedules list filtered to NOC firewall rule pull (every 5 min), active, with its Trigger Schedule Now button](13-schedule-run-now.png?height=500px)
-
-**You are done when** **NOC - Firewall rule result** shows its trigger on **Policy Requests** update, the Policy Request detail view has the **Assets** tab, and the schedule is enabled.
+**You are done when** the pack shows as installed and the **NOC Control Room** dashboard opens.
 
 ## 3. Set up ServiceNow
 
@@ -128,23 +134,31 @@ The bridge reads the firewall rule from custom fields on the change request. Add
 |---|---|---|
 | `u_fw_source_addresses` | `host:192.0.2.10;cidr:198.51.100.0/24` | Sources, separated by `;`. `host:` for one address, `cidr:` for a subnet |
 | `u_fw_destination_addresses` | `host:192.0.2.20;host:192.0.2.21` | Destinations, same format |
-| `u_fw_source_interface` | `port2` | FortiGate source interface |
-| `u_fw_destination_interface` | `port1` | FortiGate destination interface |
+| `u_fw_source_interface` | `port3` | FortiGate source interface |
+| `u_fw_destination_interface` | `port4` | FortiGate destination interface |
 | `u_fw_tcp_ports` | `8443` | TCP ports, separated by `,` |
 | `u_fw_udp_ports` | (empty) | UDP ports |
 | `u_fw_action` | `accept` | Policy action |
 | `u_fw_logtraffic` | `all` | Logging |
 | `u_fw_adom` | `root` | FortiManager ADOM |
 | `u_fw_package` | `demo_snow_policy` | FortiManager policy package |
-| `u_fw_fortimanager` | `demo-fmg-mypod` | The **Manager Name** of the FortiManager record you created in the Policy Request lab |
+| `u_fw_fortimanager` | `demo-fmg-mypod` | The name of the FortiManager connector configuration from section 1 |
 
 Then:
 
-1. Create a standard change template named **Firewall rule request (standard)** that fills `u_fw_adom`, `u_fw_package`, `u_fw_fortimanager`, the interfaces, `u_fw_action` and `u_fw_logtraffic`, so a requester only enters the addresses and ports.
+1. Create a standard change template named **Firewall rule request (standard)** that fills `u_fw_adom`, `u_fw_package`, `u_fw_fortimanager`, the interfaces, `u_fw_action` and `u_fw_logtraffic`, so a requester only enters the addresses and ports. Note the template's `sys_id`: you need it in section 4.
 
    ![A change created from the Firewall rule request (standard) template, on FortiGate-Edge-01](13-standard-change-template.png?height=500px)
-2. Add the FortiGate to the CMDB as a CI in the `cmdb_ci_netgear` class (or `cmdb_ci_appliance`), for example **FortiGate-Edge-01**. The change window guard looks the CI up by name.
-3. On the `cmdb_ci_server` table, add a true/false field `u_quarantine`. Give two server CIs an `ip_address` and set `u_quarantine` to true.
+2. On the `cmdb_ci_server` table, add a true/false field `u_quarantine`.
+3. Add these CIs to the CMDB. The demo looks them up by these names, so type them exactly:
+
+   | Name | Class | `ip_address` | `u_quarantine` |
+   |---|---|---|---|
+   | `FortiGate-Edge-01` | `cmdb_ci_netgear` | `192.0.2.10` | (none) |
+   | `FortiManager-Core-01` | `cmdb_ci_appliance` | `192.0.2.11` | (none) |
+   | `srv-quar-web-01` | `cmdb_ci_server` | `203.0.113.21` | true |
+   | `srv-quar-db-02` | `cmdb_ci_server` | `203.0.113.22` | true |
+   | `srv-clean-app-03` | `cmdb_ci_server` | `203.0.113.23` | false |
 
 {{% notice info %}}
 The change window guard allows a change only when an approved, active change in state **Scheduled** names this CI in **Configuration item** and the current time is inside its **Planned start date** and **Planned end date**. Every demo change needs those four set.
@@ -154,13 +168,45 @@ The change window guard allows a change only when an approved, active change in 
 
 **You are done when** a change created from the template shows the `u_fw_` fields filled in, and the two quarantined servers list in `cmdb_ci_server` with `u_quarantine=true`.
 
-## 4. Set up FortiManager and the demo with 00 Setup
+## 4. Turn the demo on and run 00 Setup
+
+First, tell the pack about your FortiManager and turn its playbooks on.
+
+1. Open the **NOC Control Room** dashboard and start its setup wizard.
+
+   ![The NOC Control Room dashboard, with the setup panel under the Policy Request charts](../chapter-noc-wizard/09-control-room.png?height=500px)
+
+2. Turn on these use cases, then choose **Turn these on**:
+   * **Policy creation from Policy Requests**
+   * **ServiceNow approved-change pull**, which also turns the 5 minute schedule on
+   * **Threat feed to FortiGates (STIX/TAXII)**, which holds **Sync All Threat Feeds**. The wizard then asks for a TAXII server: this demo does not use it.
+   * **Demo kit (Setup, Reset, Verify)**
+
+   ![The setup wizard with use cases switched on and the Turn these on button](../chapter-noc-wizard/08-demo-on-plan.png?height=500px)
+
+3. In the wizard's **FortiSOAR** step, save the five global variables. The pack does nothing until they are set.
+
+   | Global variable | Value |
+   |---|---|
+   | `NOC_FMG_Manager` | The name of the FortiManager connector configuration |
+   | `NOC_FMG_ADOM` | `root` |
+   | `NOC_FMG_Package` | `demo_snow_policy` |
+   | `NOC_FMG_Device` | The FortiGate's device name in FortiManager |
+   | `NOC_SNOW_Std_Template_ID` | The `sys_id` of the **Firewall rule request (standard)** template |
+
+   ![The readiness checks with the global variables saved](../chapter-noc-wizard/global-variables-saved.png?height=500px)
+
+{{% notice note %}}
+The two wizard pictures come from an earlier pack version, where the dashboard was named **NOC Pack Setup**. The wizard is the same.
+{{% /notice %}}
+
+Then build the FortiManager side.
 
 **NOC Demo - 00 Setup** builds the FortiManager side for you: the feed file, the external resource `snow-feed-quarantine`, the policy package `demo_snow_policy` with the deny policy `snow-feed-quarantine-block` above the allow policies, the package assignment and the install. It also seeds the demo changes in ServiceNow. It is safe to run again.
 
-1. Open **> NOC demo settings** and set the demo inputs: the connector configuration names, the FortiManager ADOM, package and device, and the ServiceNow CI.
+1. Open **> NOC demo settings** only if you want other addresses, ports or CI names in the demo changes. It reads the global variables for the rest.
 
-   ![The > NOC demo settings subroutine on the designer canvas, where the demo inputs are set](11-settings-subroutine.png?height=500px)
+   ![The > NOC demo settings subroutine on the designer canvas, which reads the global variables and holds the demo changes](11-settings-subroutine.png?height=500px)
 
 2. On the **Alerts** list, open **Execute** and run **NOC Demo - 00 Setup**.
 
@@ -219,13 +265,13 @@ Optional: schedule **Sync All Threat Feeds** too. For a live demo, run it by han
 
 ## 6. Rehearse once
 
-1. In ServiceNow, open one of the seeded changes, for example the success change, and click **Approve**. It moves to **Scheduled**.
+1. In ServiceNow, open one of the seeded changes, for example the success change, and click **Approve**. It moves to **Scheduled**. In the mock ServiceNow, **Approve** is in the approval menu above the change, which shows **Requested**.
 
-   ![A ServiceNow change awaiting approval, with its Approve button](20b-success-change-approve-button.png?height=500px)
+   ![A ServiceNow change awaiting approval, with its approval menu open on Approve](20b-success-change-approve-button.png?height=500px)
 
    ![A ServiceNow change, standard and approved, Scheduled on FortiGate-Edge-01](21-success-change-approved.png?height=500px)
 
-2. In FortiSOAR, open **Automation** > **Schedules** and use **Run now** on **NOC firewall rule pull (every 5 min)**, or wait up to 5 minutes.
+2. In FortiSOAR, open **Orchestration** > **Schedules** and use **Run now** on **NOC firewall rule pull (every 5 min)**, or wait up to 5 minutes.
 
    ![Executed Playbook Logs showing the NOC - Firewall rule pull run](22-success-pull-run.png?height=500px)
 
@@ -235,18 +281,18 @@ Optional: schedule **Sync All Threat Feeds** too. For a live demo, run it by han
 
 ## 7. Prepare before the audience joins
 
-1. On the **Alerts** list, open **Execute** and run **NOC Demo - 10 Reset**. It removes the policies and objects a previous run created, installs the package, resets the quarantine flags to the two seed servers, closes leftover demo changes, and seeds new changes waiting for approval: success, reuse, guard deny (its window already ended), hold, and one whose window opens 10 minutes after the reset. Nothing runs until you approve one.
+1. On the **Alerts** list, open **Execute** and run **NOC Demo - 10 Reset**. It removes the policies and objects a previous run created, installs the package, resets the quarantine flags to the two seed servers, closes leftover demo changes, and seeds new changes waiting for approval: success, reuse, guard deny (its window already ended), hold, wrong IP (for Part 3), and one whose window opens 10 minutes after the reset. Nothing runs until you approve one. The other windows stay open for 8 hours, so run the reset on the day of the demo.
 2. Run **NOC Demo - 20 Verify** and check that it reports **READY**.
 3. Open these tabs:
    * ServiceNow: the change list and the server CI list
-   * FortiSOAR: **Automation** > **Schedules**, the **Policy Requests** module, and the pending decisions tray
+   * FortiSOAR: **Orchestration** > **Schedules**, the **Policy Requests** module, and the pending decisions tray
    * FortiManager: the policy package for the FortiGate
 
 ![The ServiceNow change list with the seeded NOC demo changes](04-mock-change-requests.png?height=500px)
 
 ![The NOC Demo - 10 Reset run in the Executed Playbook Logs, finished](40-reset-run-log.png?height=500px)
 
-**You are done when** **20 Verify** reports **READY** and the four changes are open in ServiceNow, waiting for approval.
+**You are done when** **20 Verify** reports **READY** and the six changes are open in ServiceNow, waiting for approval.
 
 ## 8. Part 1: threat feed (3 minutes)
 
@@ -276,7 +322,7 @@ Optional: schedule **Sync All Threat Feeds** too. For a live demo, run it by han
 
    ![The FortiGate-Edge-01 asset with its Policy Requests tab listing the change's request, still in progress](23-success-asset.png?height=500px)
 
-3. If **"Ask the user to pick which object they want"** appears, answer **Done** with the existing name. Say: "the address already exists, so it reuses it instead of creating a duplicate."
+3. If **"Ask the user to pick which object they want"** appears, FortiManager holds more than one object with that address. Pick one and choose **Done**. Say: "the address already exists, so it reuses it instead of creating a duplicate."
 4. Open the new record in **Policy Requests**. Its comments list every address, group, service and the policy the automation created, and **Assets** links the FortiGate from the change's configuration item.
 
    ![The Policy Request for the change with the pull's comments and its Assets link](24-success-policy-request.png?height=500px)
@@ -305,7 +351,7 @@ Optional: schedule **Sync All Threat Feeds** too. For a live demo, run it by han
 
    ![The Show Policy Created window opened from the Tasks panel, before the answer](30-decision-window.png?height=500px)
 
-6. Show the install run: retrieve the device, install the package with task tracking, then check the FortiGate through the FortiManager proxy. In FortiManager, the new policy sits below the feed deny and above the last allow.
+6. Show the install run: retrieve the device, install the package with task tracking, then check the FortiGate through the FortiManager proxy. In FortiManager, the new policy sits below the feed deny and after the existing allow for the same interfaces.
 
    ![The Executed Playbook Logs run graph for the install subroutine, finished](31-install-run-graph.png?height=500px)
 
@@ -314,7 +360,7 @@ Optional: schedule **Sync All Threat Feeds** too. For a live demo, run it by han
    ![The install package output of the install run, with the FortiManager task finished](33-install-output.png?height=500px)
 
    ![The device check output of the install run, confirming the FortiGate has the policy](34-device-check-output.png?height=500px)
-7. Back in ServiceNow, open the change again.
+7. Back in ServiceNow, open the change again. It closes 2 to 3 minutes after **Push to Firewall**, so show the FortiManager package first.
 
 **You are done when** the change is **Closed** with close code **successful** and the FortiSOAR evidence work note.
 
@@ -326,7 +372,7 @@ Approve the branch's change in ServiceNow, then use **Run now** on the schedule.
 
 | Branch | What the audience sees |
 |---|---|
-| Reuse | The pull asks which existing address to use; no duplicate address object in FortiManager |
+| Reuse | The automation looks up every address first. One that exists is reused, and the comment reads **Source Address ... exists**; one that does not exist is created. Right after a reset nothing exists yet, so approve another change with the same source address first, such as the wrong IP change |
 | Window ended | The change window already ended: a work note **the maintenance window of ... ended** on the change, and no Policy Request |
 | Hold | Answer **"Show Policy Created"** with **Hold for review**: nothing is installed, the change gets a note and stays open |
 | Not approved | A change left unapproved is never pulled |
@@ -337,7 +383,7 @@ Approve the branch's change in ServiceNow, then use **Run now** on the schedule.
 
 ![Executed Playbook Logs showing the pull run for the reuse change](28-reuse-pull-run.png?height=500px)
 
-![The Policy Request for the reuse change with the existing address reused](29-reuse-policy-request.png?height=500px)
+![The Policy Request for the reuse change, with a comment for each address it created or reused](29-reuse-policy-request.png?height=500px)
 
 ![The Show Policy Created window for the reuse change](30-reuse-decision-window.png?height=500px)
 
@@ -376,9 +422,11 @@ The wrong IP change puts a policy in with the wrong address, so pc-1 loses the P
 | Symptom | Cause | Fix |
 |---|---|---|
 | An approved change never starts | Its window has not opened (look for the **queued** work note) or already ended (the **window ended** note), or it has no configuration item | Wait for the window, or reschedule the change to a new window: the next pull starts it when that window opens |
-| An approved change is never pulled | It is not in **Scheduled**, not from the firewall rule template, or already has a Policy Request | Check its state and template; each change runs once |
+| An approved change is never pulled | It is not in **Scheduled**, not from the firewall rule template, or already has a Policy Request | Check its state and template; each change runs once. If ServiceNow was rebuilt and its numbers started over, delete the old Policy Request that has the change's number |
+| Every approved change gets the note **change window guard denied**, with its window open | The guard cannot find the change's configuration item: the **ServiceNow CMDB** connector points at another address than the **ServiceNow** connector, or the CI is missing | Give both connectors the same ServiceNow server, check that the CI exists, then run **NOC Demo - 10 Reset**: a denied change is not tried again |
 | The install fails with **get install scripts error** | The install step runs without task tracking | Set `track_task: true` on the retrieve and install steps |
 | The install fails on a stale device | FortiManager's copy of the FortiGate config is out of date | Retrieve the device config into FortiManager before installing |
 | The write-back to the change returns **404** | The write used the wrong change type | Update the change with its own type: **Standard Change** for template changes |
-| Calls to **> get fmg adoms** fail | The FortiManager ZTP Flow pack is not installed | Install the pack from the Content Hub |
+| **00 Setup** or **20 Verify** reports **NOT RUN** | A global variable is empty, or the FortiManager or FortiGate is not on 7.6 | Read the reason in `NOC_Demo_Status`, then fix the variable or use a 7.6 lab |
+| The scheduled pull fails with **403** | **Full App Permissions** has no access to **Policy Requests** | Tick all five permissions for that module (section 2) |
 | The threat feed file is unchanged after a sync | ServiceNow or FortiManager returned an error, so the run stopped before writing | Read the failed child run; the last good file stays in place by design |
