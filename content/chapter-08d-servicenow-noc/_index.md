@@ -73,16 +73,15 @@ FortiManager installs use `track_task: true` on the connector's execute operatio
 
 ## 2. Install the solution pack
 
-1. Install the [Playbook Control Panel](https://soarshelf.cse-fortisoar.com/items/playbook-control-panel) widget (1.0.17 or later) from soarshelf. The pack's setup wizard runs in it.
-2. Download [ServiceNow NOC change to FortiManager policy](https://soarshelf.cse-fortisoar.com/items/servicenow-noc-change-to-fortimanager-policy) from soarshelf, then upload the `.zip` in **Content Hub** as a solution pack and install it.
+1. Download [ServiceNow NOC change to FortiManager policy](https://soarshelf.cse-fortisoar.com/items/servicenow-noc-change-to-fortimanager-policy) (1.0.12 or later) from soarshelf, then upload the `.zip` in **Content Hub** as a solution pack and install it. It includes the [Playbook Control Panel](https://soarshelf.cse-fortisoar.com/items/playbook-control-panel) widget, which runs the setup wizard.
 
    ![The ServiceNow NOC Change to FortiManager Policy solution pack in Content Hub, installed](42-pack-installed.png?height=500px)
 
-3. Give the **NOC Policy Request Operator** role to each person who works Policy Requests.
+2. Give the **NOC Policy Request Operator** role to each person who works Policy Requests.
 
    ![The NOC Policy Request Operator role with its permissions on the Policy Requests module](43-role-policy-requests.png?height=500px)
 
-4. In the **Full App Permissions** role, tick **Create**, **Read**, **Update**, **Delete** and **Execute** for **Policy Requests**. Scheduled playbooks run with this role, and the pull fails with **403** without it.
+3. In the **Full App Permissions** role, tick **Create**, **Read**, **Update**, **Delete** and **Execute** for **Policy Requests**. Scheduled playbooks run with this role, and the pull fails with **403** without it.
 
 The pack brings the **Policy Requests** module with its **Assets** tab, the **NOC Control Room** dashboard, and these playbook collections:
 
@@ -92,7 +91,7 @@ The pack brings the **Policy Requests** module with its **Assets** tab, the **NO
 | **NOC Firewall Rule Change** | **NOC - Firewall rule pull** with its schedule, **> NOC firewall rule bridge** and **NOC - Firewall rule result** |
 | **ServiceNow NOC Use Cases** | **NOC - Change window guard**, which the pull calls |
 | **ServiceNow Asset Threat Feeds** | **Sync All Threat Feeds** |
-| **NOC Demo - Setup and Reset** | **00 Setup**, **10 Reset**, **20 Verify** and their subroutines |
+| **NOC Demo - Setup and Reset** | **00 Setup**, **05 Reset preview**, **10 Reset**, **20 Verify** and their subroutines |
 
 ![The NOC Demo - Setup and Reset collection with its playbooks](10-setup-collection.png?height=500px)
 
@@ -172,37 +171,34 @@ The change window guard allows a change only when an approved, active change in 
 
 First, tell the pack about your FortiManager and turn its playbooks on.
 
-1. Open the **NOC Control Room** dashboard and start its setup wizard.
+1. Open the **NOC Control Room** dashboard. The setup wizard asks **What do you want to set up?**
 
    ![The NOC Control Room dashboard, with the setup panel under the Policy Request charts](44-control-room.png?height=500px)
 
-2. Turn on these use cases, then choose **Turn these on**:
+2. Switch on **Demo kit (Setup, Reset, Verify)**. It needs the first three use cases, so the wizard switches them on too:
    * **Policy creation from Policy Requests**
    * **ServiceNow approved-change pull**, which also turns the 5 minute schedule on
-   * **Threat feed to FortiGates (STIX/TAXII)**, which holds **Sync All Threat Feeds**. The wizard then asks for a TAXII server: this demo does not use it.
-   * **Demo kit (Setup, Reset, Verify)**
+   * **Quarantine threat feed to FortiGates**, which holds **Sync All Threat Feeds**
+
+3. Choose **Turn these on**.
 
    ![The setup wizard with use cases switched on and the Turn these on button](45-wizard-use-cases.png?height=500px)
 
-3. In the wizard's **FortiSOAR** step, save the five global variables. The pack does nothing until they are set.
+4. Choose **Continue** and follow the checks. In the **FortiSOAR** step, save the five global variables. The pack does nothing until they are set.
 
    | Global variable | Value |
    |---|---|
    | `NOC_FMG_Manager` | The name of the FortiManager connector configuration |
    | `NOC_FMG_ADOM` | `root` |
-   | `NOC_FMG_Package` | `demo_snow_policy` |
+   | `NOC_FMG_Package` | `demo_snow_policy`. **00 Setup** and **10 Reset** run only on a package with `demo` in its name |
    | `NOC_FMG_Device` | The FortiGate's device name in FortiManager |
    | `NOC_SNOW_Std_Template_ID` | The `sys_id` of the **Firewall rule request (standard)** template |
 
    ![The readiness checks with the global variables saved](46-wizard-global-variables.png?height=500px)
 
-{{% notice note %}}
-The two wizard pictures come from an earlier pack version, where the dashboard was named **NOC Pack Setup**. The wizard is the same.
-{{% /notice %}}
-
 Then build the FortiManager side.
 
-**NOC Demo - 00 Setup** builds the FortiManager side for you: the feed file, the external resource `snow-feed-quarantine`, the policy package `demo_snow_policy` with the deny policy `snow-feed-quarantine-block` above the allow policies, the package assignment and the install. It also seeds the demo changes in ServiceNow. It is safe to run again.
+**NOC Demo - 00 Setup** builds the FortiManager side for you: the feed file, the external resource `snow-feed-quarantine`, the policy package `demo_snow_policy` with the deny policy `snow-feed-quarantine-block` above the allow policies, the package assignment and the install. It also seeds the demo changes in ServiceNow, and ends by running **20 Verify**. It is safe to run again.
 
 1. Open **> NOC demo settings** only if you want other addresses, ports or CI names in the demo changes. It reads the global variables for the rest.
 
@@ -232,11 +228,11 @@ Then build the FortiManager side.
 ![The seed changes step output: the demo changes created in ServiceNow, waiting for approval](09-setup-seed-changes-output.png?height=500px)
    {{% /expand %}}
 
-3. Run **NOC Demo - 20 Verify**. It checks FortiManager, the FortiGate, the package, the policies and the feed file, and changes nothing.
+3. Wait about 2 minutes, then read the global variable `NOC_Demo_Status`. It shows **SETTING UP** during the run and **READY** at the end. To check again later, run **NOC Demo - 20 Verify**: it checks FortiManager, the FortiGate, the package, the policies and the feed file, and changes nothing.
 
    ![The summary output of NOC Demo - 00 Setup, with the feed, the package and the policy checks](10-setup-summary-output.png?height=500px)
 
-**You are done when** **20 Verify** reports **READY**. On the FortiGate, `diagnose sys external-address-resource list` shows `snow-feed-quarantine`, and `show firewall policy` lists `snow-feed-quarantine-block`.
+**You are done when** `NOC_Demo_Status` reads **READY**. On the FortiGate, `diagnose sys external-address-resource list` shows `snow-feed-quarantine`, and `show firewall policy` lists `snow-feed-quarantine-block`.
 
 {{% expand "Manual setup instead of 00 Setup" %}}
 1. Run **Sync All Threat Feeds** once. It writes `snow-feed-quarantine.txt` to FortiManager's global external resources.
@@ -281,7 +277,7 @@ Optional: schedule **Sync All Threat Feeds** too. For a live demo, run it by han
 
 ## 7. Prepare before the audience joins
 
-1. On the **Alerts** list, open **Execute** and run **NOC Demo - 10 Reset**. It removes the policies and objects a previous run created, installs the package, resets the quarantine flags to the two seed servers, closes leftover demo changes, and seeds new changes waiting for approval: success, reuse, guard deny (its window already ended), hold, wrong IP (for Part 3), and one whose window opens 10 minutes after the reset. Nothing runs until you approve one. The other windows stay open for 8 hours, so run the reset on the day of the demo.
+1. On the **Alerts** list, open **Execute** and run **NOC Demo - 10 Reset**. To see first what it will remove, run **NOC Demo - 05 Reset preview** and read `NOC_Demo_Reset_Preview`. The reset removes the policies and objects a previous run created, deletes every Policy Request on the demo package whose request ID starts with `CHG`, installs the package, resets the quarantine flags to the two seed servers, closes leftover demo changes, and seeds new changes waiting for approval: success, reuse, guard deny (its window already ended), hold, wrong IP (for Part 3), and one whose window opens 10 minutes after the reset. Nothing runs until you approve one. The other windows stay open for 8 hours, so run the reset on the day of the demo.
 2. Run **NOC Demo - 20 Verify** and check that it reports **READY**.
 3. Open these tabs:
    * ServiceNow: the change list and the server CI list
@@ -372,7 +368,7 @@ Approve the branch's change in ServiceNow, then use **Run now** on the schedule.
 
 | Branch | What the audience sees |
 |---|---|
-| Reuse | The automation looks up every address first. One that exists is reused, and the comment reads **Source Address ... exists**; one that does not exist is created. Right after a reset nothing exists yet, so approve another change with the same source address first, such as the wrong IP change |
+| Reuse | The automation looks up every address first. One that exists is reused; one that does not exist is created. Setup and Reset keep the address `host-172-16-30-2` in FortiManager, so this change always shows the comment **Destination Address host-172-16-30-2 exists** |
 | Window ended | The change window already ended: a work note **the maintenance window of ... ended** on the change, and no Policy Request |
 | Hold | Answer **"Show Policy Created"** with **Hold for review**: nothing is installed, the change gets a note and stays open |
 | Not approved | A change left unapproved is never pulled |
@@ -427,6 +423,6 @@ The wrong IP change puts a policy in with the wrong address, so pc-1 loses the P
 | The install fails with **get install scripts error** | The install step runs without task tracking | Set `track_task: true` on the retrieve and install steps |
 | The install fails on a stale device | FortiManager's copy of the FortiGate config is out of date | Retrieve the device config into FortiManager before installing |
 | The write-back to the change returns **404** | The write used the wrong change type | Update the change with its own type: **Standard Change** for template changes |
-| **00 Setup** or **20 Verify** reports **NOT RUN** | A global variable is empty, or the FortiManager or FortiGate is not on 7.6 | Read the reason in `NOC_Demo_Status`, then fix the variable or use a 7.6 lab |
+| `NOC_Demo_Status` reads **NOT READY** or **NOT RUN** | A global variable is not set, `NOC_FMG_Package` has no `demo` in its name, or the FortiManager or FortiGate is not on 7.6 | Read the reason in the same variable, then fix the setting or use a 7.6 lab |
 | The scheduled pull fails with **403** | **Full App Permissions** has no access to **Policy Requests** | Tick all five permissions for that module (section 2) |
 | The threat feed file is unchanged after a sync | ServiceNow or FortiManager returned an error, so the run stopped before writing | Read the failed child run; the last good file stays in place by design |
