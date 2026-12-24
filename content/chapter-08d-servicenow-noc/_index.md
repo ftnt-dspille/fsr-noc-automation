@@ -73,15 +73,16 @@ FortiManager installs use `track_task: true` on the connector's execute operatio
 
 ## 2. Install the solution pack
 
-1. Download [ServiceNow NOC change to FortiManager policy](https://soarshelf.cse-fortisoar.com/items/servicenow-noc-change-to-fortimanager-policy) (1.0.12 or later) from soarshelf, then upload the `.zip` in **Content Hub** as a solution pack and install it. It includes the [Playbook Control Panel](https://soarshelf.cse-fortisoar.com/items/playbook-control-panel) widget, which runs the setup wizard.
+1. Install the [Playbook Control Panel](https://soarshelf.cse-fortisoar.com/items/playbook-control-panel) widget (1.0.20 or later) from soarshelf. The pack's setup wizard runs in it.
+2. Download [ServiceNow NOC change to FortiManager policy](https://soarshelf.cse-fortisoar.com/items/servicenow-noc-change-to-fortimanager-policy) (1.0.14 or later) from soarshelf, then upload the `.zip` in **Content Hub** as a solution pack and install it.
 
    ![The ServiceNow NOC Change to FortiManager Policy solution pack in Content Hub, installed](42-pack-installed.png?height=500px)
 
-2. Give the **NOC Policy Request Operator** role to each person who works Policy Requests.
+3. Give the **NOC Policy Request Operator** role to each person who works Policy Requests.
 
    ![The NOC Policy Request Operator role with its permissions on the Policy Requests module](43-role-policy-requests.png?height=500px)
 
-3. In the **Full App Permissions** role, tick **Create**, **Read**, **Update**, **Delete** and **Execute** for **Policy Requests**. Scheduled playbooks run with this role, and the pull fails with **403** without it.
+4. In the **Full App Permissions** role, tick **Create**, **Read**, **Update**, **Delete** and **Execute** for **Policy Requests**. Scheduled playbooks run with this role, and the pull fails with **403** without it.
 
 The pack brings the **Policy Requests** module with its **Assets** tab, the **NOC Control Room** dashboard, and these playbook collections:
 
@@ -184,7 +185,7 @@ First, tell the pack about your FortiManager and turn its playbooks on.
 
    ![The setup wizard with use cases switched on and the Turn these on button](45-wizard-use-cases.png?height=500px)
 
-4. Choose **Continue** and follow the checks. In the **FortiSOAR** step, save the five global variables. The pack does nothing until they are set.
+4. Choose **Continue** and follow the checks. In the **FortiSOAR** step, save the five global variables. The pack does nothing until they are set. Before you go on, check that every line in this step reads **Ready**; click a line that does not, to go back to it.
 
    | Global variable | Value |
    |---|---|
@@ -204,7 +205,7 @@ Then build the FortiManager side.
 
    ![The > NOC demo settings subroutine on the designer canvas, which reads the global variables and holds the demo changes](11-settings-subroutine.png?height=500px)
 
-2. On the **Alerts** list, open **Execute** and run **NOC Demo - 00 Setup**.
+2. In the wizard's **Demo** step, choose **Run setup**. You can also run **NOC Demo - 00 Setup** from **Execute** on the **Alerts** list.
 
    ![The Execute menu listing NOC Demo - 00 Setup, 10 Reset and 20 Verify](12-execute-menu.png?height=500px)
 
@@ -228,7 +229,7 @@ Then build the FortiManager side.
 ![The seed changes step output: the demo changes created in ServiceNow, waiting for approval](09-setup-seed-changes-output.png?height=500px)
    {{% /expand %}}
 
-3. Wait about 2 minutes, then read the global variable `NOC_Demo_Status`. It shows **SETTING UP** during the run and **READY** at the end. To check again later, run **NOC Demo - 20 Verify**: it checks FortiManager, the FortiGate, the package, the policies and the feed file, and changes nothing.
+3. Wait about 2 minutes, then read the global variable `NOC_Demo_Status`. It shows **SETTING UP** during the run and **READY** at the end. In the wizard, **Re-check and next** then moves on: confirm **The FortiGates block the feed**, which Setup has just built. To check again later, run **NOC Demo - 20 Verify**: it checks FortiManager, the FortiGate, the package, the policies and the feed file, and changes nothing.
 
    ![The summary output of NOC Demo - 00 Setup, with the feed, the package and the policy checks](10-setup-summary-output.png?height=500px)
 

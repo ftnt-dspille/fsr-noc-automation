@@ -7,7 +7,7 @@ import { chapter, fortisoarPolicy, pollUntil, type StepCtx } from 'docubot';
 import { fortisoar, pyfsrJson, type FortisoarSession } from 'docubot/products/fortisoar';
 
 const PACK_NAME = 'ServiceNow NOC Change to FortiManager Policy';
-const PACK_VERSION = '1.0.12';
+const PACK_VERSION = '1.0.14';
 const DASHBOARD = 'NOC Control Room';
 /** The values this lab uses, by the start of each check's label. */
 const SETTINGS: [RegExp, string][] = [
@@ -89,9 +89,10 @@ print(json.dumps({"ok": True}))`, []);
           await pcp.loc('wizard-step').filter({ hasText: `Set to ${hit[1]}` }).waitFor({ timeout: 30_000 });
           if (hit === SETTINGS[SETTINGS.length - 1]) { await pcp.loc('wizard-step').scrollIntoViewIfNeeded(); await soar.shot('46-wizard-global-variables', { expect: 'Set to' }); shot = true; break; }
         }
-        const before = text;
+        // The step as it reads now: a save changes its text, and that is not yet the next step.
+        const before = (await pcp.has('wizard-title')) ? await pcp.text('wizard-title') : '';
         await pcp.click('wizard-next');
-        await pollUntil('the wizard moved on', async () => ((await pcp.has('wizard-step')) && (await pcp.text('wizard-step')) !== before ? true : null), { timeoutMs: 20_000, intervalMs: 300 });
+        await pollUntil('the wizard moved on', async () => ((await pcp.has('wizard-title')) && (await pcp.text('wizard-title')) !== before ? true : null), { timeoutMs: 20_000, intervalMs: 300 });
       }
       if (!shot) throw new Error('the wizard never reached the ServiceNow template setting');
     },
