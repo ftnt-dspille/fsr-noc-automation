@@ -76,11 +76,11 @@ FortiManager installs use `track_task: true` on the connector's execute operatio
 1. Install the [Playbook Control Panel](https://soarshelf.cse-fortisoar.com/items/playbook-control-panel) widget (1.0.17 or later) from soarshelf. The pack's setup wizard runs in it.
 2. Download [ServiceNow NOC change to FortiManager policy](https://soarshelf.cse-fortisoar.com/items/servicenow-noc-change-to-fortimanager-policy) from soarshelf, then upload the `.zip` in **Content Hub** as a solution pack and install it.
 
-   ![The ServiceNow NOC Change to FortiManager Policy solution pack in Content Hub, installed](../chapter-noc-pack-quickstart/01-pack-installed.png?height=500px)
+   ![The ServiceNow NOC Change to FortiManager Policy solution pack in Content Hub, installed](42-pack-installed.png?height=500px)
 
 3. Give the **NOC Policy Request Operator** role to each person who works Policy Requests.
 
-   ![The NOC Policy Request Operator role with its permissions on the Policy Requests module](../chapter-noc-pack-quickstart/02-role-policy-requests.png?height=500px)
+   ![The NOC Policy Request Operator role with its permissions on the Policy Requests module](43-role-policy-requests.png?height=500px)
 
 4. In the **Full App Permissions** role, tick **Create**, **Read**, **Update**, **Delete** and **Execute** for **Policy Requests**. Scheduled playbooks run with this role, and the pull fails with **403** without it.
 
@@ -174,7 +174,7 @@ First, tell the pack about your FortiManager and turn its playbooks on.
 
 1. Open the **NOC Control Room** dashboard and start its setup wizard.
 
-   ![The NOC Control Room dashboard, with the setup panel under the Policy Request charts](../chapter-noc-wizard/09-control-room.png?height=500px)
+   ![The NOC Control Room dashboard, with the setup panel under the Policy Request charts](44-control-room.png?height=500px)
 
 2. Turn on these use cases, then choose **Turn these on**:
    * **Policy creation from Policy Requests**
@@ -182,7 +182,7 @@ First, tell the pack about your FortiManager and turn its playbooks on.
    * **Threat feed to FortiGates (STIX/TAXII)**, which holds **Sync All Threat Feeds**. The wizard then asks for a TAXII server: this demo does not use it.
    * **Demo kit (Setup, Reset, Verify)**
 
-   ![The setup wizard with use cases switched on and the Turn these on button](../chapter-noc-wizard/08-demo-on-plan.png?height=500px)
+   ![The setup wizard with use cases switched on and the Turn these on button](45-wizard-use-cases.png?height=500px)
 
 3. In the wizard's **FortiSOAR** step, save the five global variables. The pack does nothing until they are set.
 
@@ -194,7 +194,7 @@ First, tell the pack about your FortiManager and turn its playbooks on.
    | `NOC_FMG_Device` | The FortiGate's device name in FortiManager |
    | `NOC_SNOW_Std_Template_ID` | The `sys_id` of the **Firewall rule request (standard)** template |
 
-   ![The readiness checks with the global variables saved](../chapter-noc-wizard/global-variables-saved.png?height=500px)
+   ![The readiness checks with the global variables saved](46-wizard-global-variables.png?height=500px)
 
 {{% notice note %}}
 The two wizard pictures come from an earlier pack version, where the dashboard was named **NOC Pack Setup**. The wizard is the same.
