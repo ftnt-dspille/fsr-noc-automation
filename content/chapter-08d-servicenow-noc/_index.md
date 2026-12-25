@@ -74,7 +74,7 @@ FortiManager installs use `track_task: true` on the connector's execute operatio
 ## 2. Install the solution pack
 
 1. Install the [Playbook Control Panel](https://soarshelf.cse-fortisoar.com/items/playbook-control-panel) widget (1.0.23 or later) from soarshelf. The pack's setup wizard runs in it.
-2. Download [ServiceNow NOC change to FortiManager policy](https://soarshelf.cse-fortisoar.com/items/servicenow-noc-change-to-fortimanager-policy) (1.0.15 or later) from soarshelf, then upload the `.zip` in **Content Hub** as a solution pack and install it.
+2. Download [ServiceNow NOC change to FortiManager policy](https://soarshelf.cse-fortisoar.com/items/servicenow-noc-change-to-fortimanager-policy) (1.0.16 or later) from soarshelf, then upload the `.zip` in **Content Hub** as a solution pack and install it.
 
    ![The ServiceNow NOC Change to FortiManager Policy solution pack in Content Hub, installed](42-pack-installed.png?height=500px)
 
