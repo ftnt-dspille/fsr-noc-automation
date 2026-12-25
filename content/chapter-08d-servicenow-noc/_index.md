@@ -414,6 +414,18 @@ The wrong IP change puts a policy in with the wrong address, so pc-1 loses the P
 
 ![FortiAgent explains the wrong address object, repoints it in FortiManager, reinstalls and retests pc-1](nocf08-03-fix-chat.png?height=500px)
 
+## Upgrade the pack
+
+**From 1.0.14 or older, once.** FortiSOAR keeps the old playbooks of these versions, even when the install says **Import Complete**.
+
+1. Clone any pack playbook you changed into a collection of your own.
+2. In **Playbooks** > **Collections**, delete the pack's six collections. Delete them permanently, not to the recycle bin.
+3. Install the new version. Your `NOC_*` global variables and Policy Requests stay.
+
+**From 1.0.15 on.** Install the new version over the old one. The pack's playbooks are locked, so an upgrade replaces them. To change one, clone it. **Sync All Threat Feeds** and **> NOC demo settings** are yours to edit: an upgrade keeps your version and adds the new one as **Base**.
+
+**After every upgrade.** Open **NOC Control Room**, check your use cases and choose **Turn these on**. The upgrade switches **NOC firewall rule pull (every 5 min)** off and sets it back to every 5 minutes.
+
 ## Troubleshooting
 
 | Symptom | Cause | Fix |
