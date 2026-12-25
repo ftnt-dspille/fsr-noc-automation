@@ -89,14 +89,14 @@ The pack brings the **Policy Requests** module with its **Assets** tab, the **NO
 | Collection | What it does |
 |---|---|
 | **00 - Policy Request Automation** | Builds and installs the FortiManager policy |
-| **NOC Firewall Rule Change** | **NOC - Firewall rule pull** with its schedule, **> NOC firewall rule bridge** and **NOC - Firewall rule result** |
+| **NOC Firewall Rule Change** | **NOC - Firewall rule pull**, **> NOC firewall rule bridge** and **NOC - Firewall rule result** |
 | **ServiceNow NOC Use Cases** | **NOC - Change window guard**, which the pull calls |
 | **ServiceNow Asset Threat Feeds** | **Sync All Threat Feeds** |
 | **NOC Demo - Setup and Reset** | **00 Setup**, **05 Reset preview**, **10 Reset**, **20 Verify** and their subroutines |
 
 ![The NOC Demo - Setup and Reset collection with its playbooks](10-setup-collection.png?height=500px)
 
-Every playbook and the schedule arrive turned off. You turn them on in section 4.
+Every playbook arrives turned off. In section 4 you turn them on, and the wizard creates the schedule for the pull.
 
 The policy chain that runs is **Handle new Policy Requests**, which calls **Button: Create policy from Request**. Its canvas and the create-policy canvas:
 
