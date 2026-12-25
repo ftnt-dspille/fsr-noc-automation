@@ -39,8 +39,20 @@ print(json.dumps([str(x.title) for x in c.manual_input.list(assigned_to="all")])
 async function openFirstTaskRow(soar: FortisoarSession, texts: string[]): Promise<string> {
   await pollUntil(`a prompt titled one of: ${texts.join(' | ')}`, async () => openPrompts().some((t) => texts.includes(t)) || null,
     { timeoutMs: 200_000, intervalMs: 5_000 });
-  await soar.raw('read the prompt list again', async (page) => { await page.reload({ waitUntil: 'domcontentloaded' }); });
-  return soar.ui.tasks.openFirstManualInput(texts, { timeoutMs: 60_000 });
+  // Start from the Policy Requests list, where a person would.
+  await soar.raw('read the prompt list again', async (page) => { await page.goto(new URL('/dashboard', page.url()).toString(), { waitUntil: 'domcontentloaded' }); });
+  await soar.ui.modules.openModuleList('policy_requests');
+  // Not openFirstManualInput: it clicks the row right after the tab, while the list is redrawn, and that click opens nothing.
+  await soar.ui.tasks.openManualInputTasks();
+  return pollUntil(`the prompt window of one of: ${texts.join(' | ')}`, () => soar.raw('click a prompt row once the list has settled', async (page) => {
+    for (const text of texts) {
+      const row = page.getByText(text).filter({ visible: true }).first();
+      if (!(await row.waitFor({ timeout: 4_000 }).then(() => true, () => false))) continue;
+      await row.click();
+      if (await page.locator('.pendinginput-modal.in').first().waitFor({ timeout: 12_000 }).then(() => true, () => false)) return text;
+    }
+    return null;
+  }), { timeoutMs: 60_000, intervalMs: 1_000 });
 }
 
 /** Shot of the decision window (Push to Firewall / Hold for review). `choice` clicks that button; omit to only shoot. */
