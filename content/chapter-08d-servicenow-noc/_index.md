@@ -21,7 +21,7 @@ The [Policy Request Automation](../chapter-08-policy-automation/) lab explains t
 
 * **FortiSOAR 8.0 or later** with a role that can install connectors and solution packs, edit roles, and run playbooks.
 * **FortiManager 7.6** managing one **FortiGate 7.6**, reachable from FortiSOAR over HTTPS with an API administrator. The demo playbooks stop before any change on another version.
-* On that FortiGate, interfaces named **port3** (users) and **port4** (servers). The seeded demo changes use these names.
+* On that FortiGate, interfaces named **port1** (internet), **port3** (users) and **port4** (servers). The demo policies and changes use these names.
 * **ServiceNow** with the change and CMDB tables (a developer instance works), and an account that can create and update change requests, read and update CIs, and write work notes. The [ServiceNow connector](../chapter-02b-itsm-connectors/10-servicenow-connector/) lab shows how to connect it.
 
 {{% notice warning %}}
@@ -229,7 +229,7 @@ Then build the FortiManager side.
 ![The seed changes step output: the demo changes created in ServiceNow, waiting for approval](09-setup-seed-changes-output.png?height=500px)
    {{% /expand %}}
 
-3. Wait about 2 minutes, then read the global variable `NOC_Demo_Status`. It shows **SETTING UP** during the run and **READY** at the end. In the wizard, **Re-check and next** then moves on: confirm **The FortiGates block the feed**, which Setup has just built. To check again later, run **NOC Demo - 20 Verify**: it checks FortiManager, the FortiGate, the package, the policies and the feed file, and changes nothing.
+3. Wait about 2 minutes, then read the global variable `NOC_Demo_Status`. It shows **SETTING UP** during the run and **READY** at the end. In the wizard, **Re-check and next** then moves on: confirm **The FortiGates block the feed**, which Setup has just built. To check again later, run **NOC Demo - 20 Verify**: it changes nothing on FortiManager, the FortiGate or ServiceNow. It checks the FortiGate connection and interfaces, the package and policies, that the feed holds addresses, and that the six demo changes are open, filled in and have at least an hour left. The status shows when it was checked.
 
    ![The summary output of NOC Demo - 00 Setup, with the feed, the package and the policy checks](10-setup-summary-output.png?height=500px)
 
@@ -279,7 +279,7 @@ Optional: schedule **Sync All Threat Feeds** too. For a live demo, run it by han
 ## 7. Prepare before the audience joins
 
 1. On the **Alerts** list, open **Execute** and run **NOC Demo - 10 Reset**. To see first what it will remove, run **NOC Demo - 05 Reset preview** and read `NOC_Demo_Reset_Preview`. The reset removes the policies and objects a previous run created, deletes every Policy Request on the demo package whose request ID starts with `CHG`, installs the package, resets the quarantine flags to the two seed servers, closes leftover demo changes, and seeds new changes waiting for approval: success, reuse, guard deny (its window already ended), hold, wrong IP (for Part 3), and one whose window opens 10 minutes after the reset. Nothing runs until you approve one. The other windows stay open for 8 hours, so run the reset on the day of the demo.
-2. Run **NOC Demo - 20 Verify** and check that it reports **READY**.
+2. Read `NOC_Demo_Status`: Reset ends with **20 Verify**, so it shows **READY** and the time. The demo changes are valid for 8 hours from the reset. If you reset earlier in the day, run **20 Verify** again just before you start.
 3. Open these tabs:
    * ServiceNow: the change list and the server CI list
    * FortiSOAR: **Orchestration** > **Schedules**, the **Policy Requests** module, and the pending decisions tray
@@ -444,6 +444,9 @@ Nothing else to do: your use cases stay on, and the ServiceNow pull keeps runnin
 | The install fails with **get install scripts error** | The install step runs without task tracking | Set `track_task: true` on the retrieve and install steps |
 | The install fails on a stale device | FortiManager's copy of the FortiGate config is out of date | Retrieve the device config into FortiManager before installing |
 | The write-back to the change returns **404** | The write used the wrong change type | Update the change with its own type: **Standard Change** for template changes |
+| `NOC_Demo_Status` says the **change window is over** | The demo changes are valid for 8 hours | Run **NOC Demo - 10 Reset** |
+| `NOC_Demo_Status` names **empty or missing fields** | A `u_fw_` field is not on the `change_request` table, or has another name | Add the fields from section 3, then run **NOC Demo - 10 Reset** |
+| `NOC_Demo_Status` says the **quarantine feed has no addresses** | No server in ServiceNow has `u_quarantine` set to true | Set it on `srv-quar-web-01` and `srv-quar-db-02`, then run **Sync All Threat Feeds** |
 | `NOC_Demo_Status` reads **NOT READY** or **NOT RUN** | A global variable is not set, `NOC_FMG_Package` has no `demo` in its name, or the FortiManager or FortiGate is not on 7.6 | Read the reason in the same variable, then fix the setting or use a 7.6 lab |
 | The scheduled pull fails with **403** | **Full App Permissions** has no access to **Policy Requests** | Tick all five permissions for that module (section 2) |
 | The threat feed file is unchanged after a sync | ServiceNow or FortiManager returned an error, so the run stopped before writing | Read the failed child run; the last good file stays in place by design |
