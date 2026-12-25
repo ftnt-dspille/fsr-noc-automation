@@ -73,8 +73,8 @@ FortiManager installs use `track_task: true` on the connector's execute operatio
 
 ## 2. Install the solution pack
 
-1. Install the [Playbook Control Panel](https://soarshelf.cse-fortisoar.com/items/playbook-control-panel) widget (1.0.21 or later) from soarshelf. The pack's setup wizard runs in it.
-2. Download [ServiceNow NOC change to FortiManager policy](https://soarshelf.cse-fortisoar.com/items/servicenow-noc-change-to-fortimanager-policy) (1.0.14 or later) from soarshelf, then upload the `.zip` in **Content Hub** as a solution pack and install it.
+1. Install the [Playbook Control Panel](https://soarshelf.cse-fortisoar.com/items/playbook-control-panel) widget (1.0.23 or later) from soarshelf. The pack's setup wizard runs in it.
+2. Download [ServiceNow NOC change to FortiManager policy](https://soarshelf.cse-fortisoar.com/items/servicenow-noc-change-to-fortimanager-policy) (1.0.15 or later) from soarshelf, then upload the `.zip` in **Content Hub** as a solution pack and install it.
 
    ![The ServiceNow NOC Change to FortiManager Policy solution pack in Content Hub, installed](42-pack-installed.png?height=500px)
 
@@ -424,7 +424,7 @@ Step 2 cannot be undone. It deletes every change made inside a pack playbook, th
 
 1. Save what you changed: clone each pack playbook you changed into a collection of your own, or export it. If you are not sure, open the playbook's versions and compare it with **Base**, the version the pack installed. Check **Sync All Threat Feeds** (your feed mapping, in **Set Feeds**) and **> NOC demo settings** in any case.
 2. In **Playbooks** > **Collections**, delete the pack's six collections permanently, not to the recycle bin: **00 - Policy Request Automation**, **ServiceNow NOC Use Cases**, **NOC Firewall Rule Change**, **ServiceNow Asset Threat Feeds**, **NOC Demo - Setup and Reset** and **NOC Pack Setup**.
-3. Install the new version, then put your feed mapping and demo settings back.
+3. Install the new version, open **NOC Control Room** and choose **Turn these on** for your use cases. Then put your feed mapping and demo settings back.
 
 | Kept | Lost with the collections |
 |---|---|
@@ -432,7 +432,7 @@ Step 2 cannot be undone. It deletes every change made inside a pack playbook, th
 
 **From 1.0.15 on.** Install the new version over the old one. The pack's playbooks are locked, so an upgrade replaces them. To change one, clone it. **Sync All Threat Feeds** and **> NOC demo settings** are yours to edit: an upgrade keeps your version and adds the new one as **Base**.
 
-**After every upgrade.** Open **NOC Control Room**, check your use cases and choose **Turn these on**. The upgrade switches **NOC firewall rule pull (every 5 min)** off and sets it back to every 5 minutes.
+Nothing else to do: your use cases stay on, and the ServiceNow pull keeps running at the time you set.
 
 ## Troubleshooting
 
