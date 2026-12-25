@@ -418,9 +418,17 @@ The wrong IP change puts a policy in with the wrong address, so pc-1 loses the P
 
 **From 1.0.14 or older, once.** FortiSOAR keeps the old playbooks of these versions, even when the install says **Import Complete**.
 
-1. Clone any pack playbook you changed into a collection of your own.
-2. In **Playbooks** > **Collections**, delete the pack's six collections. Delete them permanently, not to the recycle bin.
-3. Install the new version. Your `NOC_*` global variables and Policy Requests stay.
+{{% notice warning %}}
+Step 2 cannot be undone. It deletes every change made inside a pack playbook, the feed mapping included.
+{{% /notice %}}
+
+1. Save what you changed: clone each pack playbook you changed into a collection of your own, or export it. If you are not sure, open the playbook's versions and compare it with **Base**, the version the pack installed. Check **Sync All Threat Feeds** (your feed mapping, in **Set Feeds**) and **> NOC demo settings** in any case.
+2. In **Playbooks** > **Collections**, delete the pack's six collections permanently, not to the recycle bin: **00 - Policy Request Automation**, **ServiceNow NOC Use Cases**, **NOC Firewall Rule Change**, **ServiceNow Asset Threat Feeds**, **NOC Demo - Setup and Reset** and **NOC Pack Setup**.
+3. Install the new version, then put your feed mapping and demo settings back.
+
+| Kept | Lost with the collections |
+|---|---|
+| The `NOC_*` global variables, Policy Requests, connector configurations, and playbooks in your own collections | Changes inside pack playbooks, the feed mapping and the demo settings included; which playbooks are on; the wizard's choices and ticks |
 
 **From 1.0.15 on.** Install the new version over the old one. The pack's playbooks are locked, so an upgrade replaces them. To change one, clone it. **Sync All Threat Feeds** and **> NOC demo settings** are yours to edit: an upgrade keeps your version and adds the new one as **Base**.
 
